@@ -620,7 +620,7 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
             className={`
               xl:col-span-5 xl:space-y-8
               xl:relative xl:translate-y-0 xl:h-auto xl:bg-transparent xl:border-none xl:shadow-none xl:p-0 xl:overflow-visible
-              fixed inset-x-0 bottom-0 z-[100] transition-transform duration-200 ease-out bg-[#070707]/95 backdrop-blur-xl rounded-t-[2rem] border-t border-x border-border shadow-[0_-20px_50px_rgba(0,0,0,0.9)] px-4 pb-8 pt-4 h-[80vh] overflow-y-auto
+              fixed inset-x-0 bottom-0 z-[100] transition-transform duration-200 ease-out bg-[#070707]/95 backdrop-blur-xl rounded-t-[2rem] border-t border-x border-border shadow-[0_-20px_50px_rgba(0,0,0,0.9)] px-4 pb-8 pt-4 h-[72vh] overflow-y-auto
               ${activeMobileView === 'pulse' ? 'translate-y-0' : 'translate-y-[calc(100%-80px)] cursor-pointer hover:bg-muted'}
             `}
           onClick={(e) => {

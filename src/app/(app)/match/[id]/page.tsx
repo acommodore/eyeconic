@@ -792,39 +792,103 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
              initial={{ opacity: 0, y: 15 }}
              animate={{ opacity: 1, y: 0 }}
              exit={{ opacity: 0, y: -15 }}
-             className="space-y-1 px-4"
+             className="space-y-6 px-4"
           >
-            <div className="flex items-center gap-2 mb-4">
-               <Mic className="w-5 h-5 text-[#75fbd9]" />
-               <h3 className="text-sm font-black tracking-widest text-[#75fbd9] uppercase">Highlights from the Stands</h3>
-            </div>
-            <div className="bg-muted text-muted-foreground/80 backdrop-blur-xl border border-border rounded-2xl p-6 shadow-2xl space-y-2">
-               {[
-                 { id: 1, name: "CityZen99", time: "24'", text: "What a ridiculous goal! Nobody saw that coming. That changes the entire trajectory of the game!", color: "from-[#75fbd9] to-blue-500" },
-                 { id: 2, name: "AnfieldRed", time: "68'", text: "That decision is shocking. Absolute madness from the ref there.", color: "from-[#C8102E] to-red-500" },
-                 { id: 3, name: "NeutralFan", time: "FT", text: "Incredible match. A masterclass in tactical adaptability in the second half.", color: "from-gray-400 to-gray-600" }
-               ].map(note => (
-                  <div key={note.id} className="bg-black/40 rounded-2xl p-4 md:p-5 border border-border flex gap-4 items-start hover:bg-muted/50 transition-colors cursor-pointer group">
-                     <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${note.color} shrink-0`} />
-                     <div className="flex-1">
-                        <div className="flex justify-between items-center mb-2">
-                           <span className="font-bold text-gray-300">{note.name}</span>
-                           <span className="text-[10px] text-gray-500 font-mono tracking-widest">{note.time}</span>
-                        </div>
-                        <p className="text-sm text-muted-foreground italic">"{note.text}"</p>
-                        
-                        <div className="flex items-center gap-3 md:gap-4 mt-4 bg-black/60 rounded-2xl p-2 md:p-3 overflow-hidden">
-                          <button className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#75fbd9] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                            <Play className="w-3 h-3 md:w-4 md:h-4 text-black fill-black ml-0.5" />
-                          </button>
-                          <div className="flex-1 flex items-center gap-0.5 md:gap-1 h-4 md:h-6 opacity-50 overflow-hidden">
-                            {[...Array(16)].map((_, i) => <div key={i} className="flex-1 min-w-[3px] bg-[#75fbd9] rounded-full" style={{height: `${Math.max(15, ((i * 37) % 80) + 20)}%`}} />)}
-                          </div>
-                        </div>
-                     </div>
-                  </div>
-               ))}
-            </div>
+             {/* Header */}
+             <div className="flex items-center gap-2 mb-4">
+                <Mic className="w-5 h-5 text-[#75fbd9]" />
+                <h3 className="text-sm font-black tracking-widest text-[#75fbd9] uppercase">From the Stands</h3>
+             </div>
+
+             {/* Three Beautifully Themed Tribune Cards */}
+             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* 1. The Home Tribune */}
+                <div 
+                   className="relative group overflow-hidden rounded-3xl border transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(200,16,46,0.15)] bg-black/40 backdrop-blur-xl"
+                   style={{
+                     borderColor: matchInfo?.team1 === 'Liverpool' ? '#C8102E' : '#75fbd9',
+                     background: matchInfo?.team1 === 'Liverpool' ? 'linear-gradient(to bottom right, rgba(200, 16, 46, 0.08), rgba(0,0,0,0.4))' : 'linear-gradient(to bottom right, rgba(117, 251, 217, 0.08), rgba(0,0,0,0.4))'
+                   }}
+                >
+                   <div className="p-6 flex flex-col justify-between h-full min-h-[220px]">
+                      <div>
+                         <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Stand Room</span>
+                         <h4 className="text-lg font-black uppercase text-foreground group-hover:text-[#75fbd9] transition-colors">{matchInfo?.team1 || 'Home'} Tribune</h4>
+                         
+                         {/* Metadata Badges */}
+                         <div className="flex flex-wrap gap-2 mt-4">
+                            <span className="bg-white/5 border border-white/10 rounded-full px-2.5 py-1 text-[9px] font-mono font-bold text-gray-300">👥 4.2K listening</span>
+                            <span className="bg-white/5 border border-white/10 rounded-full px-2.5 py-1 text-[9px] font-mono font-bold text-gray-300">🎙️ 8 on stage</span>
+                         </div>
+                      </div>
+
+                      <div className="mt-6 pt-4 border-t border-white/5">
+                         <p className="text-[10px] text-muted-foreground font-mono truncate mb-3">💬 <span className="text-[#75fbd9] font-bold">AnfieldRed</span> is cooking...</p>
+                         <Link href={`/stands/1`} className="w-full flex items-center justify-center gap-1.5 bg-white/10 hover:bg-[#75fbd9]/20 hover:text-[#75fbd9] px-4 py-2 rounded-xl border border-white/10 transition-all text-xs font-black uppercase tracking-widest">
+                            Enter Replay
+                         </Link>
+                      </div>
+                   </div>
+                </div>
+
+                {/* 2. The Away Tribune */}
+                <div 
+                   className="relative group overflow-hidden rounded-3xl border transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(108,171,221,0.15)] bg-black/40 backdrop-blur-xl"
+                   style={{
+                     borderColor: matchInfo?.team2 === 'Man City' ? '#6CABDD' : '#f97316',
+                     background: matchInfo?.team2 === 'Man City' ? 'linear-gradient(to bottom right, rgba(108, 171, 221, 0.08), rgba(0,0,0,0.4))' : 'linear-gradient(to bottom right, rgba(249, 115, 22, 0.08), rgba(0,0,0,0.4))'
+                   }}
+                >
+                   <div className="p-6 flex flex-col justify-between h-full min-h-[220px]">
+                      <div>
+                         <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Stand Room</span>
+                         <h4 className="text-lg font-black uppercase text-foreground group-hover:text-[#75fbd9] transition-colors">{matchInfo?.team2 || 'Away'} Tribune</h4>
+                         
+                         {/* Metadata Badges */}
+                         <div className="flex flex-wrap gap-2 mt-4">
+                            <span className="bg-white/5 border border-white/10 rounded-full px-2.5 py-1 text-[9px] font-mono font-bold text-gray-300">👥 2.8K listening</span>
+                            <span className="bg-white/5 border border-white/10 rounded-full px-2.5 py-1 text-[9px] font-mono font-bold text-gray-300">🎙️ 5 on stage</span>
+                         </div>
+                      </div>
+
+                      <div className="mt-6 pt-4 border-t border-white/5">
+                         <p className="text-[10px] text-muted-foreground font-mono truncate mb-3">💬 <span className="text-[#75fbd9] font-bold">CityZen99</span> is cooking...</p>
+                         <Link href={`/stands/2`} className="w-full flex items-center justify-center gap-1.5 bg-white/10 hover:bg-[#75fbd9]/20 hover:text-[#75fbd9] px-4 py-2 rounded-xl border border-white/10 transition-all text-xs font-black uppercase tracking-widest">
+                            Enter Replay
+                         </Link>
+                      </div>
+                   </div>
+                </div>
+
+                {/* 3. The Press Box (Neutrals) */}
+                <div 
+                   className="relative group overflow-hidden rounded-3xl border border-slate-700 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(100,116,139,0.15)] bg-black/40 backdrop-blur-xl"
+                   style={{
+                     background: 'linear-gradient(to bottom right, rgba(51, 65, 85, 0.15), rgba(0,0,0,0.4))'
+                   }}
+                >
+                   <div className="p-6 flex flex-col justify-between h-full min-h-[220px]">
+                      <div>
+                         <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Stand Room</span>
+                         <h4 className="text-lg font-black uppercase text-foreground group-hover:text-[#75fbd9] transition-colors">The Press Box</h4>
+                         
+                         {/* Metadata Badges */}
+                         <div className="flex flex-wrap gap-2 mt-4">
+                            <span className="bg-white/5 border border-white/10 rounded-full px-2.5 py-1 text-[9px] font-mono font-bold text-gray-300">👥 1.5K listening</span>
+                            <span className="bg-white/5 border border-white/10 rounded-full px-2.5 py-1 text-[9px] font-mono font-bold text-gray-300">🎙️ 3 on stage</span>
+                         </div>
+                      </div>
+
+                      <div className="mt-6 pt-4 border-t border-white/5">
+                         <p className="text-[10px] text-muted-foreground font-mono truncate mb-3">💬 <span className="text-[#75fbd9] font-bold">TacticsJournalist</span> is cooking...</p>
+                         <Link href={`/stands/3`} className="w-full flex items-center justify-center gap-1.5 bg-white/10 hover:bg-[#75fbd9]/20 hover:text-[#75fbd9] px-4 py-2 rounded-xl border border-white/10 transition-all text-xs font-black uppercase tracking-widest">
+                            Enter Replay
+                         </Link>
+                      </div>
+                   </div>
+                </div>
+
+             </div>
           </motion.div>
         )}
 
