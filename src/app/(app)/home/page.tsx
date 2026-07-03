@@ -77,7 +77,7 @@ const MetricDial = ({ label, value, colorHex }: { label: string; value: number; 
             strokeDasharray={circumference} 
             strokeDashoffset={offset} 
             strokeLinecap="round" 
-            className="transition-all duration-1000 ease-out" 
+            style={{ transition: 'stroke-dashoffset 1.2s ease-out' }}
           />
         </svg>
         <span className="text-[9px] sm:text-[10px] md:text-xs font-black text-white relative z-10 tabular-nums drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">{displayed}</span>
@@ -149,7 +149,7 @@ const TerminalRow = React.memo(({ match, isExpanded, onToggle, isLive = false, i
        isStartingSoon = (diffInMins > 0 && diffInMins <= 75) || match.id === 4; // Adding ID 4 fallback so it shows in demo
    }
 
-   const contextLabel = isLive ? "Live Context" : isFinished ? "Post-Match Insight" : "Pre-Match Context";
+   const contextLabel = isLive ? "Live Context" : isFinished ? "Post-Match Insight" : "Build-Up Context";
    const contextText = (isLive || isFinished) && match.insight ? match.insight : curation.whyWatch;
 
    return (
@@ -219,10 +219,10 @@ const TerminalRow = React.memo(({ match, isExpanded, onToggle, isLive = false, i
               className="w-8 h-8 md:w-9 md:h-9 drop-shadow-[0_0_8px_rgba(249,115,22,0.7)]"
               style={{ color: getVolatilityColor(match.volatility) }}
             />
-            <span
-              className="absolute text-[7px] md:text-[8px] font-black tabular-nums text-white leading-none translate-y-[7px]"
-              style={{textShadow:'0 1px 3px rgba(0,0,0,0.95)'}}
-            >{match.volatility}</span>
+             <span
+               className="absolute text-[7px] md:text-[8px] font-black tabular-nums text-white leading-none translate-y-[10px]"
+               style={{textShadow:'0 1px 3px rgba(0,0,0,0.95)'}}
+             >{match.volatility}</span>
          </div>
          <ChevronDown className={`shrink-0 w-3.5 h-3.5 md:w-4 md:h-4 text-muted-foreground transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
         </div>
@@ -499,7 +499,28 @@ export default function DiscoverPage() {
     ...finishedMatches.map(m => ({ ...m, status: 'finished' }))
   ];
 
-  let finalMatches = allCurrentMatches;
+  const getMatchDateKey = (matchId: number, status: string): string => {
+    const today = new Date();
+    const target = new Date();
+    if (status === 'live') {
+      // today
+    } else if (status === 'upcoming') {
+      if (matchId === 4) target.setDate(today.getDate());
+      else if (matchId === 5) target.setDate(today.getDate() + 1);
+      else if (matchId === 6) target.setDate(today.getDate() + 2);
+      else if (matchId === 8) target.setDate(today.getDate() + 3);
+      else target.setDate(today.getDate() + 1);
+    } else if (status === 'finished') {
+      if (matchId === 10) target.setDate(today.getDate() - 1);
+      else if (matchId === 11) target.setDate(today.getDate() - 2);
+      else target.setDate(today.getDate() - 3);
+    }
+    const dayName = target.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase();
+    const dayNum = String(target.getDate()).padStart(2, '0');
+    return `${dayName}-${dayNum}`;
+  };
+
+  let finalMatches = allCurrentMatches.filter(m => getMatchDateKey(m.id, m.status) === activeDay);
 
   // Apply emotional filter
   if (activeFilter === "Bookmarks") {
@@ -535,9 +556,31 @@ export default function DiscoverPage() {
       {/* Background pattern */}
       <div className="fixed inset-0 z-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(255,255,255,1) 1px, transparent 0)', backgroundSize: '32px 32px' }}></div>
       
-      {/* MOBILE DAY RIBBON — sticky at top */}
-      <div className="lg:hidden sticky top-0 z-50 w-full bg-black/95 backdrop-blur-md border-b border-white/5">
-        <DayRibbon activeDay={activeDay} onDaySelect={setActiveDay} compact />
+      {/* STICKY DATE RIBBON — sticky at top for both PC and mobile */}
+      <div className="sticky top-0 z-50 w-full bg-[#020202]/95 backdrop-blur-md border-b border-white/5 py-1 px-4 lg:px-8">
+        <div className="max-w-[1200px] mx-auto flex items-center justify-between">
+          <div className="flex-1">
+            <DayRibbon activeDay={activeDay} onDaySelect={setActiveDay} compact />
+          </div>
+          <div className="hidden lg:block relative ml-4" id="sticky-calendar-dropdown">
+            <button
+              onClick={() => setCalendarOpen(v => !v)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black tracking-widest transition-all border ${
+                calendarOpen ? 'bg-[#75fbd9]/10 text-[#75fbd9] border-[#75fbd9]/40' : 'bg-white/5 border-white/10 text-muted-foreground hover:text-foreground hover:bg-white/10'
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              {activeDay.split('-')[1] ? `${activeDay.split('-')[0]} ${activeDay.split('-')[1]}` : 'DATE'}
+            </button>
+            {calendarOpen && (
+              <MonthCalendar
+                activeDay={activeDay}
+                onDaySelect={(d) => { setActiveDay(d); setCalendarOpen(false); }}
+                onClose={() => setCalendarOpen(false)}
+              />
+            )}
+          </div>
+        </div>
       </div>
 
       {/* ABSOLUTE TOP HERO SECTION */}
@@ -702,7 +745,7 @@ export default function DiscoverPage() {
                       <button 
                         key={f.name}
                         onClick={() => setActiveFilter(f.name)}
-                        className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1 rounded-xl text-[9px] font-mono uppercase tracking-widest transition-all active:scale-95 ${isActive ? 'bg-[#75fbd9]/10 text-[#75fbd9] border border-[#75fbd9]/40' : 'text-muted-foreground/60 hover:text-muted-foreground active:text-muted-foreground'}`}
+                        className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1 rounded-xl text-[9px] font-mono uppercase tracking-widest transition-all active:scale-95 ${isActive ? 'bg-[#75fbd9]/10 text-[#75fbd9] border border-[#75fbd9]/40' : 'bg-white/5 text-muted-foreground/60 border border-white/10 hover:text-muted-foreground hover:bg-white/10 hover:border-white/20'}`}
                       >
                         <Icon className="w-3 h-3" /> {f.name}
                       </button>
@@ -720,7 +763,15 @@ export default function DiscoverPage() {
 
         {/* TERMINAL FEED LIST */}
         <section className="space-y-1">
-          {sortMode === 'league' ? (
+          {finalMatches.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 text-center border border-white/5 rounded-3xl bg-white/[0.02] backdrop-blur-xl max-w-lg mx-auto mt-6">
+              <span className="text-4xl mb-4">📅</span>
+              <h3 className="text-lg font-black uppercase tracking-widest text-foreground mb-2">No Matches Scheduled</h3>
+              <p className="text-xs text-muted-foreground max-w-xs font-mono">
+                There are no fixtures set for this date. Switch to another day on the ribbon or choose a date from the calendar.
+              </p>
+            </div>
+          ) : sortMode === 'league' ? (
              Object.entries(groupedMatches).map(([league, matches]) => (
                <div key={league} className="flex flex-col">
                   {/* League Header */}

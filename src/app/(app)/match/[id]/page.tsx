@@ -413,7 +413,7 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
         }
       `}</style>
       {/* Cinematic Scoreboard */}
-      <div className="relative w-full rounded-none md:rounded-2xl overflow-hidden mb-1 border-b md:border border-border shadow-2xl">
+      <div className="relative w-full rounded-none md:rounded-2xl overflow-hidden mb-0 border-b md:border border-border shadow-2xl">
         {/* Navigation Buttons Overlay */}
         <div className="absolute top-1 left-4 right-4 z-50 flex justify-between items-center pointer-events-none pt-0">
           <div className="pointer-events-auto">
@@ -1723,14 +1723,14 @@ function LineupTab({ matchInfo }: { matchInfo: any }) {
              <span>LIV</span>
            </div>
            <input 
-             type="range" min="0" max="100" 
-             value={tactical} onChange={(e) => {
-               setTactical(parseInt(e.target.value));
-               if (!hasVotedAs) setHasVotedAs('neutral');
-             }}
-             disabled={hasVotedAs === 'fan'}
-             className={`w-full h-1 bg-muted/80 rounded-full appearance-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-[#75fbd9] [&::-webkit-slider-thumb]:rounded-full ${hasVotedAs === 'fan' ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-           />
+              type="range" min="0" max="100" 
+              value={tactical} onChange={(e) => {
+                setTactical(parseInt(e.target.value));
+                if (!hasVotedAs) setHasVotedAs('neutral');
+              }}
+              disabled={hasVotedAs === 'fan' || matchInfo?.status !== 'upcoming'}
+              className={`w-full h-1 bg-muted/80 rounded-full appearance-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-[#75fbd9] [&::-webkit-slider-thumb]:rounded-full ${hasVotedAs === 'fan' || matchInfo?.status !== 'upcoming' ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+            />
          </div>
       </div>
     </div>

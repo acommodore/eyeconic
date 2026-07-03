@@ -15,9 +15,13 @@ export const matchService = {
 
   getMatchById: async (id: number): Promise<Match | undefined> => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    const allMatches = [...allLiveMatches, ...upcomingTableData, ...finishedTableData];
-    const match = allMatches.find(m => m.id === id);
-    return match as Match | undefined;
+    const liveMatch = allLiveMatches.find(m => m.id === id);
+    if (liveMatch) return { ...liveMatch, status: 'live' } as Match;
+    const upcomingMatch = upcomingTableData.find(m => m.id === id);
+    if (upcomingMatch) return { ...upcomingMatch, status: 'upcoming' } as Match;
+    const finishedMatch = finishedTableData.find(m => m.id === id);
+    if (finishedMatch) return { ...finishedMatch, status: 'finished' } as Match;
+    return undefined;
   },
 
   getUpcomingMatches: async (): Promise<Match[]> => {

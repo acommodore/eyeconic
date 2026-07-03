@@ -21,7 +21,13 @@ export async function GET(req: NextRequest) {
 
   const at = new AccessToken(apiKey, apiSecret, { identity: username });
 
-  at.addGrant({ roomJoin: true, room: room });
+  at.addGrant({
+    roomJoin: true,
+    room: room,
+    canPublish: true,
+    canSubscribe: true,
+    canPublishData: true,
+  });
 
   return NextResponse.json({ token: await at.toJwt() });
 }

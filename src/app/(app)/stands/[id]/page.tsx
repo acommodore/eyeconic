@@ -186,7 +186,11 @@ function StandRoomLayout({ matchId }: { matchId: string }) {
     try {
       setIsMicPending(true);
       const isEnabled = localParticipant.isMicrophoneEnabled;
-      await localParticipant.setMicrophoneEnabled(!isEnabled);
+      await localParticipant.setMicrophoneEnabled(!isEnabled, {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      });
     } catch (e) {
       console.error("Failed to toggle mic", e);
     } finally {
