@@ -632,7 +632,7 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
           onTouchEnd={handleDrawerTouchEnd}
         >
            {/* Top gradient border cue (mobile only) */}
-           <div className="xl:hidden absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#00E5FF]/45 to-transparent pointer-events-none" />
+           <div className="xl:hidden absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#FF7F50]/45 to-transparent pointer-events-none" />
 
            {/* Mobile Drawer Handle */}
            <div className={`xl:hidden w-full flex flex-col items-center justify-center pt-2 pb-1 relative`} 
@@ -646,7 +646,7 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
               {activeMobileView === 'pulse' ? (
                 <ChevronDown className="w-5 h-5 text-muted-foreground" />
               ) : (
-                <ChevronUp className="w-5 h-5 text-[#00E5FF] animate-bounce" />
+                <ChevronUp className="w-5 h-5 text-[#FF7F50] animate-bounce" />
               )}
               {activeMobileView === 'pulse' && (
                 <div className="flex items-center gap-2 text-muted-foreground text-[10px] font-black uppercase tracking-widest cursor-pointer hover:text-foreground mt-1">
@@ -662,8 +662,8 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
                 <h2 className="text-sm font-black tracking-widest text-foreground uppercase flex items-center gap-2">
                   PLAYER IMPACT LIVE
                   <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00E5FF] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00E5FF]"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF7F50] opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF7F50]"></span>
                   </span>
                 </h2>
               </div>

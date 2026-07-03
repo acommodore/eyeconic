@@ -532,27 +532,7 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
         </div>
       </div>
 
-      {/* 0. SEASON CONTEXT TICKER TAPE — live matches only */}
-      {matchState === 'live' && matchInfo?.status !== 'finished' && (
-      <div className="w-full border-t border-b border-border/50 flex items-center overflow-hidden h-8 mb-1 bg-[#0a0a0a]">
-         <div className="flex whitespace-nowrap animate-ticker w-[200%]">
-            <div className="flex justify-around min-w-[50%] shrink-0">
-               {seasonContextItems.map((item, idx) => (
-                 <span key={`ticker-1-${idx}`} className="text-[10px] font-mono tracking-widest uppercase text-[#75fbd9] px-8 border-r border-border/30 last:border-none">
-                   {item}
-                 </span>
-               ))}
-            </div>
-            <div className="flex justify-around min-w-[50%] shrink-0">
-               {seasonContextItems.map((item, idx) => (
-                 <span key={`ticker-2-${idx}`} className="text-[10px] font-mono tracking-widest uppercase text-[#75fbd9] px-8 border-r border-border/30 last:border-none">
-                   {item}
-                 </span>
-               ))}
-            </div>
-         </div>
-      </div>
-      )}
+
 
       {/* Main 3-Tab Navigation — State Locked */}
       <div className="relative flex gap-2 p-1 bg-[#1A1A1A]/80 backdrop-blur-xl border border-border rounded-2xl mb-2 max-w-lg mx-4 md:mx-auto shadow-2xl">
