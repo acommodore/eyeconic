@@ -621,7 +621,7 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
               xl:col-span-5 xl:space-y-8
               xl:relative xl:translate-y-0 xl:h-auto xl:bg-transparent xl:border-none xl:shadow-none xl:p-0 xl:overflow-visible
               fixed inset-x-0 bottom-0 z-[100] transition-transform duration-200 ease-out bg-card rounded-t-[2rem] border-t border-x border-border shadow-[0_-20px_50px_rgba(0,0,0,0.9)] px-4 pb-8 pt-4 h-[85vh] overflow-y-auto
-              ${activeMobileView === 'pulse' ? 'translate-y-0' : 'translate-y-[calc(100%-120px)] cursor-pointer hover:bg-muted'}
+              ${activeMobileView === 'pulse' ? 'translate-y-0' : 'translate-y-[calc(100%-80px)] cursor-pointer hover:bg-muted'}
             `}
           onClick={(e) => {
             if (window.innerWidth < 1280 && activeMobileView === 'feed') {
@@ -631,6 +631,9 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
           onTouchStart={handleDrawerTouchStart}
           onTouchEnd={handleDrawerTouchEnd}
         >
+           {/* Top gradient border cue (mobile only) */}
+           <div className="xl:hidden absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#00E5FF]/45 to-transparent pointer-events-none" />
+
            {/* Mobile Drawer Handle */}
            <div className={`xl:hidden w-full flex flex-col items-center justify-center pt-2 pb-2 relative`} 
              onClick={(e) => {
@@ -652,7 +655,13 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
            <section className="xl:bg-card xl:rounded-[2rem] xl:border xl:border-border xl:p-6 xl:shadow-xl relative overflow-visible mt-2 xl:mt-0">
               <div className={`flex items-center gap-3 mb-2 relative z-10 ${activeMobileView === 'feed' ? 'animate-bounce xl:animate-none' : ''}`}>
                 <div className="w-1 h-6 bg-[#75fbd9]" />
-                <h2 className="text-sm font-black tracking-widest text-foreground uppercase">PLAYER IMPACT LIVE</h2>
+                <h2 className="text-sm font-black tracking-widest text-foreground uppercase flex items-center gap-2">
+                  PLAYER IMPACT LIVE
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00E5FF] opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00E5FF]"></span>
+                  </span>
+                </h2>
               </div>
               <p className="text-[10px] text-muted-foreground mb-8 uppercase tracking-widest relative z-10">Tap player to rate action</p>
 

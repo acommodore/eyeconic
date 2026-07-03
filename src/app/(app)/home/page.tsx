@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import Link from 'next/link';
-import { Zap, Brain, ArrowRight, Bookmark, Shuffle, Swords, Activity, Flame, Sparkles, ChevronDown, Filter, MessageSquare, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Zap, Brain, ArrowRight, Bookmark, Shuffle, Swords, Activity, Flame, Sparkles, ChevronDown, Filter, MessageSquare, Calendar, ChevronLeft, ChevronRight, Trophy } from 'lucide-react';
 import { matchService } from '@/services/matchService';
 import { Match } from '@/types/match';
 
@@ -242,11 +242,22 @@ const TerminalRow = React.memo(({ match, isExpanded, onToggle, isLive = false, i
                  </h4>
                  
                  <div className="relative z-10 grid grid-cols-4 gap-2 mb-3">
-                    {/* Live/Finished vs Upcoming logic */}
-                    <MetricDial label="Stakes" value={curation.metrics.stakes} colorHex="#f97316" />
-                    <MetricDial label="Quality" value={curation.metrics.quality ?? curation.metrics.starPower} colorHex="#a855f7" />
-                    <MetricDial label="Intensity" value={curation.metrics.intensity ?? curation.metrics.volatility} colorHex="#ef4444" />
-                    <MetricDial label="Tempo" value={curation.metrics.tempo ?? curation.metrics.fanTemp} colorHex="#eab308" />
+                     {/* Live/Finished vs Upcoming logic */}
+                     {isUpcoming ? (
+                        <>
+                           <MetricDial label="Stakes" value={curation.metrics.stakes} colorHex="#f97316" />
+                           <MetricDial label="Star Power" value={curation.metrics.starPower} colorHex="#a855f7" />
+                           <MetricDial label="Fan Interest" value={curation.metrics.fanTemp} colorHex="#ef4444" />
+                           <MetricDial label="Volatility" value={curation.metrics.volatility} colorHex="#eab308" />
+                        </>
+                     ) : (
+                        <>
+                           <MetricDial label="Stakes" value={curation.metrics.stakes} colorHex="#f97316" />
+                           <MetricDial label="Quality" value={curation.metrics.quality} colorHex="#a855f7" />
+                           <MetricDial label="Intensity" value={curation.metrics.intensity} colorHex="#ef4444" />
+                           <MetricDial label="Tempo" value={curation.metrics.tempo} colorHex="#eab308" />
+                        </>
+                     )}
                  </div>
 
                  {(isLive || isFinished) && (
@@ -428,6 +439,10 @@ export default function DiscoverPage() {
   
   const [sortMode, setSortMode] = useState<'watchability' | 'league'>('watchability');
   const [activeFilter, setActiveFilter] = useState("All");
+  const handleSortModeChange = (mode: 'watchability' | 'league') => {
+    setSortMode(mode);
+    setActiveFilter("All");
+  };
   const [activeDay, setActiveDay] = useState<string>(() => {
     const d = new Date();
     return `${d.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase()}-${String(d.getDate()).padStart(2, '0')}`;
@@ -485,12 +500,18 @@ export default function DiscoverPage() {
     });
   };
 
-  const filters = [
+  const filters = sortMode === 'watchability' ? [
     { name: "All", icon: Sparkles },
     { name: "Chaos & Goals", icon: Zap },
     { name: "Tactical Battles", icon: Brain },
     { name: "Rivalries", icon: Swords },
     { name: "Bookmarks", icon: Bookmark },
+  ] : [
+    { name: "All", icon: Trophy },
+    { name: "Premier League", icon: Trophy },
+    { name: "La Liga", icon: Trophy },
+    { name: "Serie A", icon: Trophy },
+    { name: "Champions League", icon: Trophy },
   ];
 
   const allCurrentMatches = [
@@ -522,15 +543,21 @@ export default function DiscoverPage() {
 
   let finalMatches = allCurrentMatches.filter(m => getMatchDateKey(m.id, m.status) === activeDay);
 
-  // Apply emotional filter
-  if (activeFilter === "Bookmarks") {
-     finalMatches = finalMatches.filter(m => bookmarkedMatches.has(m.id));
-  } else if (activeFilter === "Chaos & Goals") {
-     finalMatches = finalMatches.filter(m => getMatchCurations(m.id, m.team1, m.status).metrics.volatility > 85);
-  } else if (activeFilter === "Tactical Battles") {
-     finalMatches = finalMatches.filter(m => getMatchCurations(m.id, m.team1, m.status).metrics.quality > 85);
-  } else if (activeFilter === "Rivalries") {
-     finalMatches = finalMatches.filter(m => getMatchCurations(m.id, m.team1, m.status).metrics.stakes > 90);
+  // Apply dynamic filter
+  if (sortMode === 'watchability') {
+     if (activeFilter === "Bookmarks") {
+        finalMatches = finalMatches.filter(m => bookmarkedMatches.has(m.id));
+     } else if (activeFilter === "Chaos & Goals") {
+        finalMatches = finalMatches.filter(m => getMatchCurations(m.id, m.team1, m.status).metrics.volatility > 85);
+     } else if (activeFilter === "Tactical Battles") {
+        finalMatches = finalMatches.filter(m => getMatchCurations(m.id, m.team1, m.status).metrics.quality > 85);
+     } else if (activeFilter === "Rivalries") {
+        finalMatches = finalMatches.filter(m => getMatchCurations(m.id, m.team1, m.status).metrics.stakes > 90);
+     }
+  } else {
+     if (activeFilter !== "All") {
+        finalMatches = finalMatches.filter(m => m.league === activeFilter);
+     }
   }
 
   const heroMatch = finalMatches.find(m => m.status === 'live') || finalMatches[0];
@@ -552,7 +579,7 @@ export default function DiscoverPage() {
   }, {} as Record<string, typeof allCurrentMatches>);
 
   return (
-    <main className="min-h-screen bg-[#000] text-foreground font-sans selection:bg-[#75fbd9] selection:text-black pb-32 overflow-x-hidden">
+    <main className="min-h-screen bg-[#000] text-foreground font-sans selection:bg-[#75fbd9] selection:text-black pb-32 overflow-x-clip">
       {/* Background pattern */}
       <div className="fixed inset-0 z-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(255,255,255,1) 1px, transparent 0)', backgroundSize: '32px 32px' }}></div>
       
@@ -693,73 +720,69 @@ export default function DiscoverPage() {
 
       <div className="relative z-10 max-w-[1200px] mx-auto px-2 md:px-8">
         
-        {/* FILTERS AND SORTING ROW */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 mb-1">
-
-           {/* PRIMARY: WATCHABILITY / LEAGUE SORT TABS + DESKTOP CALENDAR */}
-           <div className="flex items-center shrink-0 pb-2 w-full lg:w-auto gap-0">
-              <div className="flex border-b border-white/10 flex-1 lg:flex-none">
-                <button 
-                  onClick={() => setSortMode('watchability')}
-                  className={`flex-1 lg:flex-none px-4 py-2 flex items-center justify-center gap-1.5 text-[10px] font-black tracking-widest transition-all border-b-2 -mb-px ${sortMode === 'watchability' ? 'border-[#75fbd9] text-[#75fbd9]' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
-                   <Activity className="w-3 h-3" />
-                   WATCHABILITY
-                </button>
-                <button 
-                  onClick={() => setSortMode('league')}
-                  className={`flex-1 lg:flex-none px-4 py-2 flex items-center justify-center gap-1.5 text-[10px] font-black tracking-widest transition-all border-b-2 -mb-px ${sortMode === 'league' ? 'border-[#75fbd9] text-[#75fbd9]' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
-                   <Swords className="w-3 h-3" />
-                   LEAGUE
-                </button>
-              </div>
-
-              {/* DESKTOP CALENDAR — same height as the tabs */}
-              <div className="hidden lg:block relative shrink-0 border-b border-white/10 pb-px -mb-px" id="calendar-dropdown">
-                <button
-                  onClick={() => setCalendarOpen(v => !v)}
-                  className={`flex items-center gap-1.5 px-4 py-2 text-[10px] font-black tracking-widest transition-all border-b-2 -mb-px ${
-                    calendarOpen ? 'border-[#75fbd9] text-[#75fbd9]' : 'border-transparent text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  <Calendar className="w-3 h-3" />
-                  {activeDay.split('-')[1] ? `${activeDay.split('-')[0]} ${activeDay.split('-')[1]}` : 'DATE'}
-                </button>
-                {calendarOpen && (
-                  <MonthCalendar
-                    activeDay={activeDay}
-                    onDaySelect={(d) => { setActiveDay(d); setCalendarOpen(false); }}
-                    onClose={() => setCalendarOpen(false)}
-                  />
-                )}
-              </div>
-           </div>
-
-           {/* SECONDARY: EMOTIONAL FILTER PILLS */}
-           <div className="flex items-center gap-2 w-full lg:w-auto">
-             <div className="relative flex-1 lg:flex-none lg:w-auto">
-               <div className="flex items-center gap-3 overflow-x-auto hide-scrollbar pb-2 pr-8">
-                  {filters.map(f => {
-                    const Icon = f.icon;
-                    const isActive = activeFilter === f.name;
-                    return (
-                      <button 
-                        key={f.name}
-                        onClick={() => setActiveFilter(f.name)}
-                        className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1 rounded-xl text-[9px] font-mono uppercase tracking-widest transition-all active:scale-95 ${isActive ? 'bg-[#75fbd9]/10 text-[#75fbd9] border border-[#75fbd9]/40' : 'bg-white/5 text-muted-foreground/60 border border-white/10 hover:text-muted-foreground hover:bg-white/10 hover:border-white/20'}`}
-                      >
-                        <Icon className="w-3 h-3" /> {f.name}
-                      </button>
-                    )
-                  })}
+        {/* FILTERS AND SORTING CONTAINER */}
+         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
+            
+            {/* PRIMARY SORT TOGGLE + DYNAMIC CATEGORY PILLS (treated as single thought) */}
+            <div className="flex flex-col md:flex-row md:items-center gap-3 flex-1 lg:flex-none">
+               {/* Watchability / League Toggle */}
+               <div className="flex border-b border-white/10 shrink-0 w-full md:w-auto">
+                 <button 
+                   onClick={() => handleSortModeChange('watchability')}
+                   className={`flex-1 md:flex-none px-4 py-2 flex items-center justify-center gap-1.5 text-[10px] font-black tracking-widest transition-all border-b-2 -mb-px ${sortMode === 'watchability' ? 'border-[#75fbd9] text-[#75fbd9]' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
+                    <Activity className="w-3 h-3" />
+                    WATCHABILITY
+                 </button>
+                 <button 
+                   onClick={() => handleSortModeChange('league')}
+                   className={`flex-1 md:flex-none px-4 py-2 flex items-center justify-center gap-1.5 text-[10px] font-black tracking-widest transition-all border-b-2 -mb-px ${sortMode === 'league' ? 'border-[#75fbd9] text-[#75fbd9]' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
+                    <Swords className="w-3 h-3" />
+                    LEAGUE
+                 </button>
                </div>
-               {/* Fade overlay */}
-               <div className="absolute top-0 right-0 bottom-2 w-12 bg-gradient-to-l from-[#020202] via-[#020202]/80 to-transparent pointer-events-none lg:hidden"></div>
-             </div>
-           </div>
 
-        </div>
+               {/* Dynamic Pills: slide in under Watchability or League */}
+               <div className="relative flex-1 overflow-x-auto hide-scrollbar py-0.5">
+                 <div className="flex items-center gap-2 pr-8">
+                   {filters.map(f => {
+                     const Icon = f.icon;
+                     const isActive = activeFilter === f.name;
+                     return (
+                       <button 
+                         key={f.name}
+                         onClick={() => setActiveFilter(f.name)}
+                         className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-mono uppercase tracking-widest transition-all active:scale-95 ${isActive ? 'bg-[#75fbd9]/10 text-[#75fbd9] border border-[#75fbd9]/40 shadow-[0_0_15px_rgba(117,251,217,0.2)]' : 'bg-white/5 text-muted-foreground/60 border border-white/10 hover:text-muted-foreground hover:bg-white/10 hover:border-white/20'}`}
+                       >
+                         <Icon className="w-3 h-3" /> {f.name}
+                       </button>
+                     )
+                   })}
+                 </div>
+                 {/* Fade overlay */}
+                 <div className="absolute top-0 right-0 bottom-0 w-8 bg-gradient-to-l from-[#020202] via-[#020202]/80 to-transparent pointer-events-none md:hidden"></div>
+               </div>
+            </div>
 
-        {/* DAY RIBBON — mobile only, now shown above hero so removed here */}
+            {/* DESKTOP CALENDAR */}
+            <div className="hidden lg:block relative shrink-0" id="calendar-dropdown">
+              <button
+                onClick={() => setCalendarOpen(v => !v)}
+                className={`flex items-center gap-1.5 px-4 py-2 text-[10px] font-black tracking-widest transition-all border border-white/10 rounded-xl bg-white/5 hover:bg-white/10 hover:border-white/20 ${
+                  calendarOpen ? 'border-[#75fbd9] text-[#75fbd9]' : 'text-muted-foreground'
+                }`}
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                {activeDay.split('-')[1] ? `${activeDay.split('-')[0]} ${activeDay.split('-')[1]}` : 'DATE'}
+              </button>
+              {calendarOpen && (
+                <MonthCalendar
+                  activeDay={activeDay}
+                  onDaySelect={(d) => { setActiveDay(d); setCalendarOpen(false); }}
+                  onClose={() => setCalendarOpen(false)}
+                />
+              )}
+            </div>
+         </div>
 
         {/* TERMINAL FEED LIST */}
         <section className="space-y-1">

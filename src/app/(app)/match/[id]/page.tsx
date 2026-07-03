@@ -575,7 +575,7 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
                       : 'text-muted-foreground/25 cursor-not-allowed'
                 }`}
               >
-                {tab === 'prematch' ? 'BUILD-UP' : tab === 'live' ? 'LIVE' : 'THE FALLOUT'}
+                {tab === 'prematch' ? 'BUILD-UP' : tab === 'live' ? (matchInfo?.status === 'finished' ? 'REPLAY' : 'LIVE') : 'THE FALLOUT'}
               </button>
               {disabledTabTooltip === tab && (
                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 px-3 py-1.5 bg-[#0a0a0a] border border-[#75fbd9]/40 rounded-xl text-[9px] font-black text-[#75fbd9] whitespace-nowrap shadow-[0_0_20px_rgba(117,251,217,0.2)] z-50 pointer-events-none">
@@ -1664,7 +1664,7 @@ function LineupTab({ matchInfo }: { matchInfo: any }) {
            <div className="flex justify-between items-end mb-3">
              <div className="flex items-center gap-2">
                <img src={matchInfo?.logo2 || "https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg"} className="w-5 h-5" alt=""/>
-               <span className="text-[10px] font-black uppercase">YOUR VIBE <span className="text-muted-foreground">(MCI FANS)</span></span>
+               <span className="text-[10px] font-black uppercase">{(matchInfo?.team2?.toUpperCase() || "MCI") + " FANS VIBE"}</span>
              </div>
              {hasVotedAs === 'neutral' ? (
                <div className="flex items-center gap-1.5">
@@ -1694,7 +1694,7 @@ function LineupTab({ matchInfo }: { matchInfo: any }) {
            <div className="flex justify-between items-end mb-3">
              <div className="flex items-center gap-2">
                <img src={matchInfo?.logo1 || "https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg"} className="w-4 h-5" alt=""/>
-               <span className="text-[10px] font-black uppercase text-muted-foreground">{(matchInfo?.team1?.toUpperCase() || "LIVERPOOL") + " FANS"}</span>
+               <span className="text-[10px] font-black uppercase text-muted-foreground">{(matchInfo?.team1?.toUpperCase() || "LIV") + " FANS VIBE"}</span>
              </div>
              <div className="flex items-center gap-1.5">
                <span className="text-[10px] font-black text-[#D32F2F] tracking-widest">42% WORRIED</span>
