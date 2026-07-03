@@ -326,14 +326,7 @@ const TerminalRow = React.memo(({ match, isExpanded, onToggle, isLive = false, i
 TerminalRow.displayName = 'TerminalRow';
 
 
-const tickerItems = [
-    "📈 ARS Fans: +15% Optimism (Saka sub)",
-    "📉 MUN Fans: -30% Patience (Ten Hag)",
-    "⚠️ RMA Fans: Tension Spiking (0-0 80')",
-    "🔥 LIV Fans: Roaring (+45% Momentum)",
-    "🧊 CHE Fans: Complete silence at Stamford Bridge",
-    "📈 JUV Fans: Tactical approval rising (+12%)",
-];
+
 
 const DayRibbon = ({ activeDay, onDaySelect, compact }: { activeDay: string; onDaySelect: (day: string) => void; compact?: boolean }) => {
   const days = Array.from({ length: 7 }, (_, i) => {
@@ -366,25 +359,7 @@ const DayRibbon = ({ activeDay, onDaySelect, compact }: { activeDay: string; onD
   );
 };
 
-const NewsTicker = () => (
-    <div className="w-full bg-[#0a0a0a] border-y border-white/10 flex items-center overflow-hidden h-8 shadow-2xl"><div className="flex whitespace-nowrap animate-ticker w-[200%]">
-          <div className="flex justify-around min-w-[50%] shrink-0">
-             {tickerItems.map((item, idx) => (
-               <button key={`ticker-1-${idx}`} className="text-[10px] font-mono tracking-widest uppercase text-[#75fbd9]/80 px-10 hover:text-white transition-colors cursor-pointer">
-                 {item}
-               </button>
-             ))}
-          </div>
-          <div className="flex justify-around min-w-[50%] shrink-0">
-             {tickerItems.map((item, idx) => (
-               <button key={`ticker-2-${idx}`} className="text-[10px] font-mono tracking-widest uppercase text-[#75fbd9]/80 px-10 hover:text-white transition-colors cursor-pointer">
-                 {item}
-               </button>
-             ))}
-          </div>
-       </div>
-    </div>
-);
+
 
 const MonthCalendar = ({ activeDay, onDaySelect, onClose }: { activeDay: string; onDaySelect: (d: string) => void; onClose: () => void }) => {
   const [viewDate, setViewDate] = React.useState(new Date());
@@ -583,11 +558,13 @@ export default function DiscoverPage() {
       {/* Background pattern */}
       <div className="fixed inset-0 z-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(255,255,255,1) 1px, transparent 0)', backgroundSize: '32px 32px' }}></div>
       
-      {/* STICKY DATE RIBBON — sticky at top for both PC and mobile */}
       <div className="sticky top-0 z-50 w-full bg-[#020202]/95 backdrop-blur-md border-b border-white/5 py-1 px-4 lg:px-8">
         <div className="max-w-[1200px] mx-auto flex items-center justify-between">
-          <div className="flex-1">
+          <div className="flex-1 lg:hidden">
             <DayRibbon activeDay={activeDay} onDaySelect={setActiveDay} compact />
+          </div>
+          <div className="hidden lg:flex items-center gap-2 text-xs font-mono font-black uppercase text-muted-foreground tracking-widest">
+            📅 SELECTED DATE: <span className="text-[#75fbd9]">{activeDay.split('-')[1] ? `${activeDay.split('-')[0]} ${activeDay.split('-')[1]}` : 'NONE'}</span>
           </div>
           <div className="hidden lg:block relative ml-4" id="sticky-calendar-dropdown">
             <button
@@ -714,9 +691,7 @@ export default function DiscoverPage() {
       </section>
       )}
 
-      <div className="relative z-10 w-full">
-        <NewsTicker />
-      </div>
+
 
       <div className="relative z-10 max-w-[1200px] mx-auto px-2 md:px-8">
         

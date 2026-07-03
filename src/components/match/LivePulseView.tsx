@@ -533,7 +533,7 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
             </div>
 
             {/* Interactive Timeline */}
-            <div className="relative w-full px-4 mb-2 h-6 shrink-0">
+            <div className="relative w-full px-4 mb-5 md:mb-2 h-6 shrink-0">
               {/* The base line */}
               <div className="absolute top-1/2 left-4 right-4 h-0.5 bg-black/10 dark:bg-white/10 -translate-y-1/2" />
               {/* The progress line up to the current minute (assuming 90 max) */}
@@ -620,7 +620,7 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
             className={`
               xl:col-span-5 xl:space-y-8
               xl:relative xl:translate-y-0 xl:h-auto xl:bg-transparent xl:border-none xl:shadow-none xl:p-0 xl:overflow-visible
-              fixed inset-x-0 bottom-0 z-[100] transition-transform duration-200 ease-out bg-card rounded-t-[2rem] border-t border-x border-border shadow-[0_-20px_50px_rgba(0,0,0,0.9)] px-4 pb-8 pt-4 h-[85vh] overflow-y-auto
+              fixed inset-x-0 bottom-0 z-[100] transition-transform duration-200 ease-out bg-[#070707]/95 backdrop-blur-xl rounded-t-[2rem] border-t border-x border-border shadow-[0_-20px_50px_rgba(0,0,0,0.9)] px-4 pb-8 pt-4 h-[80vh] overflow-y-auto
               ${activeMobileView === 'pulse' ? 'translate-y-0' : 'translate-y-[calc(100%-80px)] cursor-pointer hover:bg-muted'}
             `}
           onClick={(e) => {
@@ -635,7 +635,7 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
            <div className="xl:hidden absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#00E5FF]/45 to-transparent pointer-events-none" />
 
            {/* Mobile Drawer Handle */}
-           <div className={`xl:hidden w-full flex flex-col items-center justify-center pt-2 pb-2 relative`} 
+           <div className={`xl:hidden w-full flex flex-col items-center justify-center pt-2 pb-1 relative`} 
              onClick={(e) => {
                if (activeMobileView === 'pulse') {
                  e.stopPropagation();
@@ -643,10 +643,14 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
                }
              }}
            >
-              <div className="w-12 h-1.5 bg-white/20 rounded-full mb-1" />
+              {activeMobileView === 'pulse' ? (
+                <ChevronDown className="w-5 h-5 text-muted-foreground" />
+              ) : (
+                <ChevronUp className="w-5 h-5 text-[#00E5FF] animate-bounce" />
+              )}
               {activeMobileView === 'pulse' && (
-                <div className="flex items-center gap-2 text-muted-foreground text-[10px] font-black uppercase tracking-widest cursor-pointer hover:text-foreground mt-2">
-                   <ChevronDown className="w-4 h-4" /> Tap to Close
+                <div className="flex items-center gap-2 text-muted-foreground text-[10px] font-black uppercase tracking-widest cursor-pointer hover:text-foreground mt-1">
+                   Tap to Close
                 </div>
               )}
            </div>
