@@ -414,10 +414,34 @@ export default function DiscoverPage() {
   
   const [sortMode, setSortMode] = useState<'watchability' | 'league'>('watchability');
   const [activeFilter, setActiveFilter] = useState("All");
+  const [showPills, setShowPills] = useState(false);
+  const pillsTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+
   const handleSortModeChange = (mode: 'watchability' | 'league') => {
     setSortMode(mode);
     setActiveFilter("All");
+    setShowPills(true);
+
+    if (pillsTimerRef.current) clearTimeout(pillsTimerRef.current);
+    pillsTimerRef.current = setTimeout(() => {
+      setShowPills(false);
+    }, 7000);
   };
+
+  const handleFilterSelect = (filterName: string) => {
+    setActiveFilter(filterName);
+    setShowPills(false);
+    if (pillsTimerRef.current) {
+      clearTimeout(pillsTimerRef.current);
+      pillsTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (pillsTimerRef.current) clearTimeout(pillsTimerRef.current);
+    };
+  }, []);
   const [activeDay, setActiveDay] = useState<string>(() => {
     const d = new Date();
     return `${d.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase()}-${String(d.getDate()).padStart(2, '0')}`;
@@ -565,29 +589,10 @@ export default function DiscoverPage() {
       {/* Background pattern */}
       <div className="fixed inset-0 z-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(255,255,255,1) 1px, transparent 0)', backgroundSize: '32px 32px' }}></div>
       
-      <div className="sticky top-0 z-50 w-full bg-[#020202]/95 backdrop-blur-md border-b border-white/5 py-1 px-4 lg:px-8">
+      <div className="sticky top-0 z-50 w-full bg-[#020202]/95 backdrop-blur-md border-b border-white/5 py-1 px-4 lg:hidden">
         <div className="max-w-[1200px] mx-auto flex items-center justify-between">
-          <div className="flex-1 lg:hidden">
+          <div className="flex-1">
             <DayRibbon activeDay={activeDay} onDaySelect={setActiveDay} compact />
-          </div>
-
-          <div className="hidden lg:block relative ml-4" id="sticky-calendar-dropdown">
-            <button
-              onClick={() => setCalendarOpen(v => !v)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black tracking-widest transition-all border ${
-                calendarOpen ? 'bg-[#75fbd9]/10 text-[#75fbd9] border-[#75fbd9]/40' : 'bg-white/5 border-white/10 text-muted-foreground hover:text-foreground hover:bg-white/10'
-              }`}
-            >
-              <Calendar className="w-3.5 h-3.5" />
-              {activeDay.split('-')[1] ? `${activeDay.split('-')[0]} ${activeDay.split('-')[1]}` : 'DATE'}
-            </button>
-            {calendarOpen && (
-              <MonthCalendar
-                activeDay={activeDay}
-                onDaySelect={(d) => { setActiveDay(d); setCalendarOpen(false); }}
-                onClose={() => setCalendarOpen(false)}
-              />
-            )}
           </div>
         </div>
       </div>
@@ -750,8 +755,12 @@ export default function DiscoverPage() {
                  </button>
                </div>
 
-               {/* Dynamic Pills: slide in under Watchability or League */}
-               <div className="relative flex-1 overflow-x-auto hide-scrollbar py-0.5">
+               {/* Dynamic Pills: slide in under Watchability or League on mobile, always visible on PC */}
+               <div className={`transition-all duration-300 overflow-hidden relative flex-1 ${
+                 showPills 
+                   ? 'max-h-12 opacity-100 mt-2 pointer-events-auto' 
+                   : 'max-h-0 opacity-0 mt-0 pointer-events-none'
+               } lg:max-h-none lg:opacity-100 lg:mt-0 lg:pointer-events-auto`}>
                  <div className="flex items-center gap-2 pr-8">
                    {filters.map(f => {
                      const Icon = f.icon;
@@ -759,7 +768,7 @@ export default function DiscoverPage() {
                      return (
                        <button 
                          key={f.name}
-                         onClick={() => setActiveFilter(f.name)}
+                         onClick={() => handleFilterSelect(f.name)}
                          className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-mono uppercase tracking-widest transition-all active:scale-95 ${isActive ? 'bg-[#75fbd9]/10 text-[#75fbd9] border border-[#75fbd9]/40 shadow-[0_0_15px_rgba(117,251,217,0.2)]' : 'bg-white/5 text-muted-foreground/60 border border-white/10 hover:text-muted-foreground hover:bg-white/10 hover:border-white/20'}`}
                        >
                          <Icon className="w-3 h-3" /> {f.name}
