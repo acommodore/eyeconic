@@ -812,7 +812,6 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
                 >
                    <div className="p-6 flex flex-col justify-between h-full min-h-[220px]">
                       <div>
-                         <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Stand Room</span>
                          <h4 className="text-lg font-black uppercase text-foreground group-hover:text-[#75fbd9] transition-colors">{matchInfo?.team1 || 'Home'} Tribune</h4>
                          
                          {/* Metadata Badges */}
@@ -841,7 +840,6 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
                 >
                    <div className="p-6 flex flex-col justify-between h-full min-h-[220px]">
                       <div>
-                         <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Stand Room</span>
                          <h4 className="text-lg font-black uppercase text-foreground group-hover:text-[#75fbd9] transition-colors">{matchInfo?.team2 || 'Away'} Tribune</h4>
                          
                          {/* Metadata Badges */}
@@ -869,8 +867,10 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
                 >
                    <div className="p-6 flex flex-col justify-between h-full min-h-[220px]">
                       <div>
-                         <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Stand Room</span>
-                         <h4 className="text-lg font-black uppercase text-foreground group-hover:text-[#75fbd9] transition-colors">The Press Box</h4>
+                         <div className="flex items-baseline gap-2">
+                            <h4 className="text-lg font-black uppercase text-foreground group-hover:text-[#75fbd9] transition-colors">The Press Box</h4>
+                            <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">for the neutrals</span>
+                         </div>
                          
                          {/* Metadata Badges */}
                          <div className="flex flex-wrap gap-2 mt-4">

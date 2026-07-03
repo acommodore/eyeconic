@@ -667,27 +667,27 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
                   </span>
                 </h2>
               </div>
-              <p className="text-[10px] text-muted-foreground mb-8 uppercase tracking-widest relative z-10">Tap player to rate action</p>
+              <p className="text-[10px] text-muted-foreground mb-3 xl:mb-8 uppercase tracking-widest relative z-10">Tap player to rate action</p>
 
-              <div className="flex justify-center mb-10 relative z-10">
+              <div className="flex justify-center mb-4 xl:mb-10 relative z-10">
                 <div className="flex bg-muted rounded-full p-1 border border-border">
                   <button 
                     onClick={() => setActiveTeam('LIV')}
-                    className={`px-6 py-2 flex items-center gap-2 rounded-full text-[10px] font-black tracking-widest transition-all ${activeTeam === 'LIV' ? 'bg-[#75fbd9] text-black shadow-[0_0_15px_rgba(117, 251, 217,0.4)]' : 'text-muted-foreground hover:text-foreground'}`}>
-                     <img src="https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg" className={`w-4 h-4 object-contain ${activeTeam === 'LIV' ? '' : 'opacity-50'}`} alt="LIV" />
+                    className="px-6 py-2 flex items-center gap-2 rounded-full text-[10px] font-black tracking-widest transition-all bg-[#75fbd9] text-black shadow-[0_0_15px_rgba(117, 251, 217,0.4)]">
+                     <img src="https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg" className="w-4 h-4 object-contain" alt="LIV" />
                      LIVERPOOL
                   </button>
                   <button 
                     onClick={() => setActiveTeam('MCI')}
-                    className={`px-6 py-2 flex items-center gap-2 rounded-full text-[10px] font-black tracking-widest transition-all ${activeTeam === 'MCI' ? 'bg-[#75fbd9] text-black shadow-[0_0_15px_rgba(117, 251, 217,0.4)]' : 'text-muted-foreground hover:text-foreground'}`}>
-                     <img src="https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg" className={`w-4 h-4 object-contain ${activeTeam === 'MCI' ? '' : 'opacity-50'}`} alt="MCI" />
+                    className="px-6 py-2 flex items-center gap-2 rounded-full text-[10px] font-black tracking-widest transition-all text-muted-foreground hover:text-foreground">
+                     <img src="https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg" className="w-4 h-4 object-contain opacity-50" alt="MCI" />
                      MAN CITY
                   </button>
                 </div>
               </div>
 
               {/* TACTICAL FORMATION GRID */}
-              <div className="relative z-10 flex flex-col items-center gap-8 md:gap-10 w-full max-w-lg mx-auto p-2 py-6 md:p-6 md:py-10 overflow-visible mt-4">
+              <div className="relative z-10 flex flex-col items-center gap-4 md:gap-10 w-full max-w-lg mx-auto p-2 py-2 md:p-6 md:py-10 overflow-visible mt-1 xl:mt-4">
                  
                  {/* Stylized Pitch Outline */}
                  <div className="absolute inset-0 pointer-events-none opacity-20 border border-border-strong rounded-2xl m-1 md:m-4" />

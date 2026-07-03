@@ -416,6 +416,8 @@ export default function DiscoverPage() {
   const [activeFilter, setActiveFilter] = useState("All");
   const [showPills, setShowPills] = useState(false);
   const pillsTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
   const handleSortModeChange = (mode: 'watchability' | 'league') => {
     setSortMode(mode);
@@ -584,6 +586,15 @@ export default function DiscoverPage() {
      return acc;
   }, {} as Record<string, typeof allCurrentMatches>);
 
+  // Auto-slide Hero Carousel every 5 seconds
+  useEffect(() => {
+    if (carouselMatches.length <= 1) return;
+    const interval = setInterval(() => {
+      setActiveHeroIndex(prev => (prev + 1) % carouselMatches.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [carouselMatches.length]);
+
   return (
     <main className="min-h-screen bg-[#000] text-foreground font-sans selection:bg-[#75fbd9] selection:text-black pb-32 overflow-x-clip">
       {/* Background pattern */}
@@ -608,7 +619,22 @@ export default function DiscoverPage() {
          <div className="relative z-10 w-full max-w-[1200px] mx-auto px-2 md:px-8">
             
             {/* The Compact Glassmorphic Hero Card */}
-            <div className="w-full bg-gradient-to-br from-white/[0.03] to-black/60 border border-white/10 rounded-2xl md:rounded-2xl p-3 md:p-6 backdrop-blur-xl shadow-2xl relative overflow-hidden flex flex-col gap-4 lg:gap-6 group">
+            <div 
+                onTouchStart={(e) => setTouchStart(e.targetTouches[0].clientX)}
+                onTouchMove={(e) => setTouchEnd(e.targetTouches[0].clientX)}
+                onTouchEnd={() => {
+                  if (touchStart === null || touchEnd === null) return;
+                  const distance = touchStart - touchEnd;
+                  if (distance > 50) {
+                    setActiveHeroIndex(prev => (prev + 1) % carouselMatches.length);
+                  } else if (distance < -50) {
+                    setActiveHeroIndex(prev => (prev - 1 + carouselMatches.length) % carouselMatches.length);
+                  }
+                  setTouchStart(null);
+                  setTouchEnd(null);
+                }}
+                className="w-full bg-gradient-to-br from-white/[0.03] to-black/60 border border-white/10 rounded-2xl md:rounded-2xl p-3 md:p-6 backdrop-blur-xl shadow-2xl relative overflow-hidden flex flex-col gap-4 lg:gap-6 group"
+            >
                {/* Internal glowing elements */}
                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[1px] bg-gradient-to-r from-transparent via-teal/50 to-transparent" />
                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[1px] bg-gradient-to-r from-transparent via-purple-500/30 to-transparent" />
@@ -761,20 +787,22 @@ export default function DiscoverPage() {
                    ? 'max-h-12 opacity-100 mt-2 pointer-events-auto' 
                    : 'max-h-0 opacity-0 mt-0 pointer-events-none'
                } lg:max-h-none lg:opacity-100 lg:mt-0 lg:pointer-events-auto`}>
-                 <div className="flex items-center gap-2 pr-8">
-                   {filters.map(f => {
-                     const Icon = f.icon;
-                     const isActive = activeFilter === f.name;
-                     return (
-                       <button 
-                         key={f.name}
-                         onClick={() => handleFilterSelect(f.name)}
-                         className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-mono uppercase tracking-widest transition-all active:scale-95 ${isActive ? 'bg-[#75fbd9]/10 text-[#75fbd9] border border-[#75fbd9]/40 shadow-[0_0_15px_rgba(117,251,217,0.2)]' : 'bg-white/5 text-muted-foreground/60 border border-white/10 hover:text-muted-foreground hover:bg-white/10 hover:border-white/20'}`}
-                       >
-                         <Icon className="w-3 h-3" /> {f.name}
-                       </button>
-                     )
-                   })}
+                 <div className="w-full overflow-x-auto hide-scrollbar py-0.5">
+                   <div className="flex items-center gap-2 pr-8">
+                     {filters.map(f => {
+                       const Icon = f.icon;
+                       const isActive = activeFilter === f.name;
+                       return (
+                         <button 
+                           key={f.name}
+                           onClick={() => handleFilterSelect(f.name)}
+                           className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-mono uppercase tracking-widest transition-all active:scale-95 ${isActive ? 'bg-[#75fbd9]/10 text-[#75fbd9] border border-[#75fbd9]/40 shadow-[0_0_15px_rgba(117,251,217,0.2)]' : 'bg-white/5 text-muted-foreground/60 border border-white/10 hover:text-muted-foreground hover:bg-white/10 hover:border-white/20'}`}
+                         >
+                           <Icon className="w-3 h-3" /> {f.name}
+                         </button>
+                       )
+                     })}
+                   </div>
                  </div>
                  {/* Fade overlay */}
                  <div className="absolute top-0 right-0 bottom-0 w-8 bg-gradient-to-l from-[#020202] via-[#020202]/80 to-transparent pointer-events-none md:hidden"></div>
