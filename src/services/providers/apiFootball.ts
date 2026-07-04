@@ -116,8 +116,19 @@ export class ApiFootballProvider implements MatchProvider {
   }
 
   async getLiveMatches(): Promise<Match[]> {
-    const data = await this.fetchFromApi('fixtures?live=all');
-    return (data.response || []).map((f: any) => this.mapMatch(f));
+    try {
+      const data = await this.fetchFromApi('fixtures?live=all');
+      const matches = (data.response || []).map((f: any) => this.mapMatch(f));
+      if (matches.length === 0) {
+        const { allLiveMatches } = require('@/lib/mockData');
+        return allLiveMatches as Match[];
+      }
+      return matches;
+    } catch (err) {
+      console.error("Error in getLiveMatches, returning fallback:", err);
+      const { allLiveMatches } = require('@/lib/mockData');
+      return allLiveMatches as Match[];
+    }
   }
 
   async getMatchLineups(id: string | number): Promise<any> {
@@ -143,6 +154,13 @@ export class ApiFootballProvider implements MatchProvider {
       });
 
       const startXI: any[] = [];
+      const getXCoordinates = (count: number) => {
+        if (count === 1) return [50];
+        if (count === 2) return [30, 70];
+        if (count === 3) return [20, 50, 80];
+        if (count === 4) return [15, 38, 62, 85];
+        return [10, 30, 50, 70, 90];
+      };
 
       const gk = rawPlayers.find((p: any) => p.player.pos === 'G');
       if (gk) {
@@ -153,14 +171,6 @@ export class ApiFootballProvider implements MatchProvider {
           y: isHome ? 6 : 94,
         });
       }
-
-      const getXCoordinates = (count: number): number[] => {
-        if (count === 1) return [50];
-        if (count === 2) return [30, 70];
-        if (count === 3) return [20, 50, 80];
-        if (count === 4) return [15, 38, 62, 85];
-        return [10, 30, 50, 70, 90];
-      };
 
       Object.entries(rows).forEach(([rStr, playersInRow]) => {
         const r = Number(rStr);
@@ -309,38 +319,66 @@ export class ApiFootballProvider implements MatchProvider {
   }
 
   async getMatchById(id: string | number): Promise<Match | undefined> {
-    const data = await this.fetchFromApi(`fixtures?id=${id}`);
-    const fixtures = data.response || [];
-    if (fixtures.length === 0) return undefined;
-    
-    const match = this.mapMatch(fixtures[0]);
-    // Inject events automatically into match details
-    const events = await this.getMatchEvents(id);
-    match.timelineEvents = events;
-    
-    // Inject lineups automatically
-    let lineups = await this.getMatchLineups(id);
-    if (!lineups) {
-      lineups = {
-        team1: this.generateDynamicMockLineup(match.team1, true),
-        team2: this.generateDynamicMockLineup(match.team2, false),
-      };
+    const numericId = Number(id);
+    if (numericId <= 15) {
+      const { allLiveMatches, upcomingTableData, finishedTableData } = require('@/lib/mockData');
+      const liveMatch = allLiveMatches.find((m: any) => m.id === numericId);
+      if (liveMatch) return { ...liveMatch, status: 'live' } as Match;
+      const upcomingMatch = upcomingTableData.find((m: any) => m.id === numericId);
+      if (upcomingMatch) return { ...upcomingMatch, status: 'upcoming' } as Match;
+      const finishedMatch = finishedTableData.find((m: any) => m.id === numericId);
+      if (finishedMatch) return { ...finishedMatch, status: 'finished' } as Match;
     }
-    match.lineups = lineups;
 
-    // Inject statistics automatically
-    const stats = await this.getMatchStats(id);
-    if (stats && stats.length > 0) {
-      match.stats = stats;
-    }
-    // Inject H2H automatically
-    if (match.team1Id && match.team2Id) {
-      const h2h = await this.getMatchH2H(match.team1Id, match.team2Id);
-      if (h2h && h2h.length > 0) {
-        match.h2h = h2h;
+    try {
+      const data = await this.fetchFromApi(`fixtures?id=${id}`);
+      const fixtures = data.response || [];
+      if (fixtures.length === 0) {
+        const { allLiveMatches, upcomingTableData, finishedTableData } = require('@/lib/mockData');
+        const liveMatch = allLiveMatches.find((m: any) => m.id === numericId);
+        if (liveMatch) return { ...liveMatch, status: 'live' } as Match;
+        const upcomingMatch = upcomingTableData.find((m: any) => m.id === numericId);
+        if (upcomingMatch) return { ...upcomingMatch, status: 'upcoming' } as Match;
+        const finishedMatch = finishedTableData.find((m: any) => m.id === numericId);
+        if (finishedMatch) return { ...finishedMatch, status: 'finished' } as Match;
+        return undefined;
       }
+      
+      const match = this.mapMatch(fixtures[0]);
+      const events = await this.getMatchEvents(id);
+      match.timelineEvents = events;
+      
+      let lineups = await this.getMatchLineups(id);
+      if (!lineups) {
+        lineups = {
+          team1: this.generateDynamicMockLineup(match.team1, true),
+          team2: this.generateDynamicMockLineup(match.team2, false),
+        };
+      }
+      match.lineups = lineups;
+
+      const stats = await this.getMatchStats(id);
+      if (stats && stats.length > 0) {
+        match.stats = stats;
+      }
+      if (match.team1Id && match.team2Id) {
+        const h2h = await this.getMatchH2H(match.team1Id, match.team2Id);
+        if (h2h && h2h.length > 0) {
+          match.h2h = h2h;
+        }
+      }
+      return match;
+    } catch (err) {
+      console.error("Error in getMatchById, trying mock fallback:", err);
+      const { allLiveMatches, upcomingTableData, finishedTableData } = require('@/lib/mockData');
+      const liveMatch = allLiveMatches.find((m: any) => m.id === numericId);
+      if (liveMatch) return { ...liveMatch, status: 'live' } as Match;
+      const upcomingMatch = upcomingTableData.find((m: any) => m.id === numericId);
+      if (upcomingMatch) return { ...upcomingMatch, status: 'upcoming' } as Match;
+      const finishedMatch = finishedTableData.find((m: any) => m.id === numericId);
+      if (finishedMatch) return { ...finishedMatch, status: 'finished' } as Match;
+      return undefined;
     }
-    return match;
   }
 
   async getUpcomingMatches(): Promise<Match[]> {
@@ -360,7 +398,7 @@ export class ApiFootballProvider implements MatchProvider {
 
       const ALLOWED_LEAGUE_IDS = [39, 140, 135, 78, 61, 2, 3, 4, 9, 10];
 
-      return allFixtures
+      const matches = allFixtures
         .filter((f: any) => {
           const status = f.fixture.status.short;
           const isUpcoming = status === 'NS' || status === 'TBD';
@@ -368,9 +406,16 @@ export class ApiFootballProvider implements MatchProvider {
         })
         .map((f: any) => this.mapMatch(f))
         .slice(0, 15);
+
+      if (matches.length === 0) {
+        const { upcomingTableData } = require('@/lib/mockData');
+        return upcomingTableData as Match[];
+      }
+      return matches;
     } catch (err) {
-      console.error("Error in getUpcomingMatches:", err);
-      return [];
+      console.error("Error in getUpcomingMatches, falling back to mock data:", err);
+      const { upcomingTableData } = require('@/lib/mockData');
+      return upcomingTableData as Match[];
     }
   }
 
@@ -391,7 +436,7 @@ export class ApiFootballProvider implements MatchProvider {
 
       const ALLOWED_LEAGUE_IDS = [39, 140, 135, 78, 61, 2, 3, 4, 9, 10];
 
-      return allFixtures
+      const matches = allFixtures
         .filter((f: any) => {
           const status = f.fixture.status.short;
           const isFinished = status === 'FT' || status === 'AET' || status === 'PEN';
@@ -399,9 +444,16 @@ export class ApiFootballProvider implements MatchProvider {
         })
         .map((f: any) => this.mapMatch(f))
         .slice(0, 15);
+
+      if (matches.length === 0) {
+        const { finishedTableData } = require('@/lib/mockData');
+        return finishedTableData as Match[];
+      }
+      return matches;
     } catch (err) {
-      console.error("Error in getFinishedMatches:", err);
-      return [];
+      console.error("Error in getFinishedMatches, falling back to mock data:", err);
+      const { finishedTableData } = require('@/lib/mockData');
+      return finishedTableData as Match[];
     }
   }
 
