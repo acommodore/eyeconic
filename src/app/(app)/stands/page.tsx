@@ -109,17 +109,16 @@ export default function StandsPage() {
               <Flame className="w-4 h-4 text-[#FF4500]" />
               Live Stands
             </h2>
-            <span className="text-[10px] text-muted-foreground font-black hover:text-foreground cursor-pointer transition-colors uppercase tracking-widest">View All</span>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+          <div className="flex overflow-x-auto gap-4 pb-2 no-scrollbar w-full scroll-smooth">
             {[
               { id: "1", title: "Liverpool post-match: Salah MVP debate", listeners: "5.2K", bg: "https://images.unsplash.com/photo-1518605368461-1ee12523b1c4?q=80&w=1000", host: "LFCFanTV", seed: "E" },
               { id: "2", title: "VAR controversy: Every big call discussed", listeners: "3.1K", bg: "https://images.unsplash.com/photo-1552318965-6e6be7484ada?q=80&w=1000", host: "TheRef", seed: "I" },
               { id: "3", title: "Transfer Rumors: Mbappe to Madrid?", listeners: "1.8K", bg: "https://images.unsplash.com/photo-1508344928928-7165b67de128?q=80&w=1000", host: "MadridistaHQ", seed: "M1" },
               { id: "4", title: "Serie A Title Race: Inter's dominance", listeners: "950", bg: "https://images.unsplash.com/photo-1574629810360-7efbb1925846?q=80&w=1000", host: "CalcioTalk", seed: "S1" }
             ].map(card => (
-              <Link href={`/stands/${card.id}`} key={card.id} className="block group">
+              <Link href={`/stands/${card.id}`} key={card.id} className="block group shrink-0 w-[240px] md:w-[280px]">
                 <div className="aspect-[1.4] rounded-2xl overflow-hidden relative border border-white/5 bg-black/40 backdrop-blur-md group-hover:border-[#00F2FE]/30 transition-all group-hover:shadow-[0_0_35px_rgba(0,242,254,0.1)] flex flex-col">
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-10" />
                   <div className="absolute inset-0 bg-cover bg-center opacity-40 group-hover:scale-105 transition-transform duration-700" style={{ backgroundImage: `url('${card.bg}')` }} />
@@ -127,7 +126,7 @@ export default function StandsPage() {
                   <div className="relative z-20 p-4 flex flex-col h-full justify-between text-left">
                     <div className="flex justify-between items-start">
                       <span className="px-2 py-0.5 rounded-full bg-[#FF4500]/10 border border-[#FF4500]/30 text-[7px] font-black text-[#FF4500] flex items-center gap-1 uppercase tracking-widest shadow-lg">
-                        <span className="w-1 h-1 rounded-full bg-[#FF4500] animate-pulse" /> Live
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF4500] animate-pulse" /> Live
                       </span>
                       <span className="px-2 py-0.5 rounded-full bg-black/50 border border-white/10 backdrop-blur-md text-[7px] font-black text-foreground tracking-widest">
                         {card.listeners}
@@ -163,7 +162,6 @@ export default function StandsPage() {
               <Clock className="w-4 h-4 text-[#FFB300]" />
               Scheduled Today
             </h2>
-            <span className="text-[10px] text-muted-foreground font-black hover:text-foreground cursor-pointer transition-colors uppercase tracking-widest">See all</span>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
