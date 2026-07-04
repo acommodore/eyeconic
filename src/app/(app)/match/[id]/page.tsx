@@ -10,6 +10,7 @@ import { BackButton } from "@/components/ui/BackButton";
 
 import PlayerSummaryModal from "@/components/match/PlayerSummaryModal";
 import LivePulseView from "@/components/match/LivePulseView";
+import SpoilerProtection from "@/components/match/SpoilerProtection";
 import { useAuth } from "@/components/Providers";
 import { toast } from "sonner";
 
@@ -237,6 +238,67 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
   const [takes, setTakes] = useState<HotTake[]>(initialHotTakes);
   const [votedTakes, setVotedTakes] = useState<Record<string | number, boolean>>({});
   const [selectedPlayer, setSelectedPlayer] = useState<string | null>(null);
+  const [spoilerOpen, setSpoilerOpen] = useState(false);
+  const [delayBuffer, setDelayBuffer] = useState(0);
+  const [showDelayNotification, setShowDelayNotification] = useState(false);
+  const [eventQueue, setEventQueue] = useState<any[]>([]);
+  const lastFetchRef = useRef<number>(Date.now());
+
+  // --- SPOILER PROTECTION: INGESTION (Step 1) ---
+  // Polls the "Event Store" for new real-time events.
+  useEffect(() => {
+    if (matchInfo?.status !== 'live') return;
+    
+    const fetchEvents = async () => {
+      try {
+        const res = await fetch(`/api/events?matchId=${matchId}&since=${lastFetchRef.current}`);
+        const data = await res.json();
+        if (data.events && data.events.length > 0) {
+          lastFetchRef.current = Date.now();
+          setEventQueue(prev => [...prev, ...data.events]);
+        }
+      } catch (err) {
+        console.error("Error fetching live events:", err);
+      }
+    };
+    
+    const interval = setInterval(fetchEvents, 3000); // Poll every 3s
+    return () => clearInterval(interval);
+  }, [matchInfo?.status, matchId]);
+
+  // --- SPOILER PROTECTION: DELIVERY (Step 2 - The Delay Loop) ---
+  useEffect(() => {
+    if (matchInfo?.status !== 'live' || eventQueue.length === 0) return;
+
+    const checkQueue = () => {
+      const now = Date.now();
+      const delayMs = delayBuffer * 1000;
+      
+      const readyEvents = eventQueue.filter(ev => now >= ev.timestamp + delayMs);
+      
+      if (readyEvents.length > 0) {
+        setPulseEvents(prev => [...readyEvents, ...prev]);
+        setEventQueue(prev => prev.filter(ev => now < ev.timestamp + delayMs));
+        
+        // Haptic feedback for each unlocked event (simulate)
+        if (typeof window !== 'undefined' && window.navigator && window.navigator.vibrate) {
+          window.navigator.vibrate(200);
+        }
+      }
+    };
+
+    const loop = setInterval(checkQueue, 1000); // Check every second
+    return () => clearInterval(loop);
+  }, [matchInfo?.status, eventQueue, delayBuffer]);
+
+  useEffect(() => {
+    if (matchInfo?.status === 'live') {
+      const hasDismissed = localStorage.getItem(`spoiler_notif_dismissed_${matchId}`);
+      if (!hasDismissed) {
+        setShowDelayNotification(true);
+      }
+    }
+  }, [matchInfo?.status, matchId]);
   
   const { user } = useAuth();
   const supabase = createClient();
@@ -403,6 +465,43 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
     <div className="bg-[#020202] min-h-screen">
       {/* Top ticker removed to place under Hero Card */}
       <div className="w-full max-w-[1200px] mx-auto px-0 md:px-8 pt-0 md:pt-4 text-foreground pb-24">
+      {/* 0. SPOILER PROTECTION NOTIFICATION BAR — live matches only */}
+      {showDelayNotification && matchInfo?.status === 'live' && (
+        <div className="mx-4 md:mx-0 mb-4 bg-black border border-[#00F2FE]/30 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 shadow-[0_0_30px_rgba(0,242,254,0.05)] relative overflow-hidden z-40">
+          <div className="absolute top-0 left-0 bottom-0 w-1 bg-[#00F2FE]" />
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-[#00F2FE]/10 border border-[#00F2FE]/30 flex items-center justify-center shrink-0">
+              <Shield className="w-4 h-4 text-[#00F2FE]" />
+            </div>
+            <div>
+              <span className="text-[9px] font-mono font-black text-[#00F2FE] tracking-widest block uppercase mb-0.5">
+                [ ⚡ TV SYNC INACTIVE ]
+              </span>
+              <p className="text-[10px] md:text-xs text-muted-foreground font-medium max-w-xl">
+                Watching on a delayed TV or stream? Sync commentary with your TV delay buffer to block game spoilers.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button 
+              onClick={() => setSpoilerOpen(true)}
+              className="px-4 py-2 bg-[#FF4500] hover:bg-[#FF4500]/95 text-black font-black uppercase tracking-widest text-[9px] rounded-xl transition-all shadow-[0_0_15px_rgba(255,69,0,0.2)]"
+            >
+              [ ADJUST SYNC ]
+            </button>
+            <button 
+              onClick={() => {
+                setShowDelayNotification(false);
+                localStorage.setItem(`spoiler_notif_dismissed_${matchId}`, "true");
+              }}
+              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-white transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       <style>{`
         @keyframes scorerScroll {
           0% { transform: translateY(0); }
@@ -1485,6 +1584,16 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
           onPrev={handlePrevPlayer}
         />
       )}
+
+      <SpoilerProtection
+        isOpen={spoilerOpen}
+        onClose={() => setSpoilerOpen(false)}
+        onApply={(seconds) => {
+          setDelayBuffer(seconds);
+          toast.success(`Spoiler protection synced with ${seconds}s delay.`);
+        }}
+        currentBuffer={delayBuffer}
+      />
       </div>
     </div>
   );
