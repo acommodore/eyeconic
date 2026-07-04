@@ -625,10 +625,6 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
               */}
               {matchInfo?.status === 'live' ? (
                 <div className="flex flex-col gap-1.5 w-full mt-2 z-20">
-                  <div className="flex justify-between text-[7px] text-muted-foreground font-black uppercase tracking-widest px-1">
-                    <span>← {team1Short} STAND</span>
-                    <span>{team2Short} STAND →</span>
-                  </div>
                   <div className="grid grid-cols-2 gap-1.5 w-full">
                     <Link 
                       href={`/stands/1`} 

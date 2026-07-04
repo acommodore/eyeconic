@@ -25,6 +25,7 @@ export const allLiveMatches = [
       { id: 1, time: "12'", team: "Chelsea", type: "goal", player: "Cole Palmer", detail: "Penalty scored after a foul in the box." },
       { id: 2, time: "34'", team: "Arsenal", type: "goal", player: "Bukayo Saka", detail: "Brilliant solo run and finish into the top corner." },
       { id: 3, time: "45+2'", team: "Chelsea", type: "yellow", player: "Moises Caicedo", detail: "Foul on Odegaard." },
+      { id: 8, time: "HT", team: "NEUTRAL", type: "halftime", player: "Half Time", detail: "The referee blows for half-time. Stimmung has spawned exclusive home & away stands for the break!" },
       { id: 4, time: "58'", team: "Arsenal", type: "goal", player: "Gabriel Martinelli", detail: "Counter attack goal assisted by Rice." },
       { id: 5, time: "77'", team: "Chelsea", type: "goal", player: "Nicolas Jackson", detail: "Tap in from close range after a rebound." },
       { id: 6, time: "89'", team: "Arsenal", type: "goal", player: "Declan Rice", detail: "Long range strike to take the lead late on!" },
@@ -62,6 +63,7 @@ export const allLiveMatches = [
       { id: 2, time: "22'", team: "Spurs", type: "yellow", player: "Cristian Romero", detail: "Rash challenge." },
       { id: 3, time: "30'", team: "Newcastle", type: "goal", player: "Anthony Gordon", detail: "Another ball over the top, rounds the keeper." },
       { id: 4, time: "44'", team: "Spurs", type: "goal", player: "Heung-min Son", detail: "Pulls one back before half time." },
+      { id: 8, time: "HT", team: "NEUTRAL", type: "halftime", player: "Half Time", detail: "The referee blows for half-time. Stimmung has spawned exclusive home & away stands for the break!" },
       { id: 5, time: "65'", team: "Newcastle", type: "goal", player: "Alexander Isak", detail: "Header from a corner." },
       { id: 6, time: "78'", team: "Newcastle", type: "goal", player: "Harvey Barnes", detail: "Curler from outside the box." },
       { id: 7, time: "80'", team: "Spurs", type: "yellow", player: "Destiny Udogie", detail: "Frustration foul." }
@@ -97,6 +99,7 @@ export const allLiveMatches = [
       { id: 1, time: "2'", team: "Liverpool", type: "goal", player: "Mohamed Salah", detail: "Right footed shot from the center of the box to the bottom right corner. Assisted by Trent Alexander-Arnold." },
       { id: 2, time: "18'", team: "Man City", type: "yellow", player: "Rodri", detail: "Foul on Alexis Mac Allister." },
       { id: 3, time: "35'", team: "Liverpool", type: "yellow", player: "Wataru Endo", detail: "Foul on Kevin De Bruyne." },
+      { id: 8, time: "HT", team: "NEUTRAL", type: "halftime", player: "Half Time", detail: "The referee blows for half-time. Stimmung has spawned exclusive home & away stands for the break!" },
       { id: 4, time: "45+2'", team: "Man City", type: "sub", playerIn: "Jeremy Doku", playerOut: "Jack Grealish", detail: "Tactical substitution." },
       { id: 5, time: "60'", team: "Man City", type: "goal", player: "Kevin De Bruyne", detail: "Brilliant strike from distance." },
       { id: 6, time: "70'", team: "Man City", type: "goal", player: "Erling Haaland", detail: "Tap in from close range. City take the lead!" }
