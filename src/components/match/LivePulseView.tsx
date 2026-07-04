@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronLeft, Share2, Bell, Play, Flame, Target, Users, Settings2, BarChart2, Mic, ChevronDown, ChevronUp, ArrowRightLeft, ChevronRight, Activity } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { allLiveMatches } from "@/lib/mockData";
 
 // --- Data Models ---
 const matchEvents = [
@@ -93,57 +94,77 @@ const getDotColor = (type: string) => {
 };
 
 // --- Sub-components ---
-const EventCard = ({ event, isActive, voiceNotes, onRecordClick, echoedNotes, handleEcho }: { event: any, isActive: boolean, voiceNotes: any[], onRecordClick?: () => void, echoedNotes: Set<number>, handleEcho: (id: number) => void }) => (
-  <div className={`w-full bg-card rounded-[2rem] border ${isActive ? 'border-[#75fbd9]/50 shadow-[0_0_30px_rgba(117, 251, 217,0.1)]' : 'border-border'} p-5 md:p-6 relative transition-all duration-500 flex flex-col overflow-hidden`}>
-    <div className="flex items-center justify-between mb-2">
-      <span className="text-[#75fbd9] font-mono font-bold text-xl">{event.minute}&apos;</span>
-      
-      <div className="flex items-center gap-4">
-        <div className="inline-flex items-center gap-1.5 bg-black/5 dark:bg-white/5 px-4 py-2 rounded-full text-xs font-bold text-muted-foreground">
-          <Flame className="w-4 h-4 text-[#FF7F50]"/> {event.likes}
-        </div>
-        
-        <button onClick={onRecordClick} className="w-10 h-10 rounded-full bg-coral/10 flex items-center justify-center border border-red-500/30 hover:bg-coral/20 hover:scale-105 transition-all text-coral group relative">
-          <Mic className="w-5 h-5 group-hover:animate-pulse" />
-          <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-coral animate-pulse" />
-        </button>
-      </div>
-    </div>
-    
-    <h3 className="font-black uppercase leading-none mb-3 text-xl md:text-2xl truncate flex items-center gap-2">
-      <span>{event.title}</span>
-      {event.player && (
-        <>
-           <span className="text-muted-foreground text-sm font-bold opacity-50">•</span>
-           <span className="text-sm font-bold text-foreground">{event.player}</span>
-        </>
-      )}
-    </h3>
-    
-    <p className={`text-sm md:text-base text-muted-foreground leading-relaxed mb-6 w-full break-words ${isActive ? '' : 'line-clamp-3'}`}>
-      {event.desc}
-    </p>
+const EventCard = ({ event, isActive, voiceNotes, onRecordClick, echoedNotes, handleEcho, matchId }: { event: any, isActive: boolean, voiceNotes: any[], onRecordClick?: () => void, echoedNotes: Set<number>, handleEcho: (id: number) => void, matchId?: string }) => {
+  const currentMatch = allLiveMatches.find(m => m.id.toString() === matchId || m.id === Number(matchId));
+  const team1Name = currentMatch?.team1 || "Home";
+  const team2Name = currentMatch?.team2 || "Away";
+  const team1Short = (currentMatch as any)?.team1Short || team1Name.substring(0, 3).toUpperCase();
+  const team2Short = (currentMatch as any)?.team2Short || team2Name.substring(0, 3).toUpperCase();
 
-    {event.type === 'half' && (
-      <div className="mb-6">
-        <Link href="/stands/2" className="w-full bg-gradient-to-r from-[#FF7F50] to-[#FF3B00] border border-[#FF7F50]/50 hover:brightness-110 transition-all rounded-[2rem] p-6 flex flex-col md:flex-row md:items-center justify-between group shadow-[0_0_40px_rgba(255,127,80,0.3)]">
-          <div className="flex items-center gap-6">
-            <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <Mic className="w-8 h-8 text-foreground" />
-            </div>
-            <div className="flex flex-col text-left">
-              <span className="font-black tracking-widest text-lg md:text-xl uppercase text-foreground mb-1">JOIN STAND</span>
-              <span className="text-xs text-foreground/80 font-bold uppercase tracking-widest flex items-center gap-2">
-                 <span className="w-2 h-2 rounded-full bg-white animate-pulse" /> 12.4K FANS ACTIVE
-              </span>
-            </div>
+  return (
+    <div className={`w-full bg-card rounded-[2rem] border ${isActive ? 'border-[#75fbd9]/50 shadow-[0_0_30px_rgba(117, 251, 217,0.1)]' : 'border-border'} p-5 md:p-6 relative transition-all duration-500 flex flex-col overflow-hidden`}>
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-[#75fbd9] font-mono font-bold text-xl">{event.minute}&apos;</span>
+        
+        <div className="flex items-center gap-4">
+          <div className="inline-flex items-center gap-1.5 bg-black/5 dark:bg-white/5 px-4 py-2 rounded-full text-xs font-bold text-muted-foreground">
+            <Flame className="w-4 h-4 text-[#FF7F50]"/> {event.likes}
           </div>
-          <div className="mt-4 md:mt-0 w-12 h-12 rounded-full bg-black/10 dark:bg-white/10 flex items-center justify-center md:ml-4 group-hover:bg-white/20 transition-colors">
-             <ChevronRight className="w-6 h-6 text-foreground group-hover:translate-x-1 transition-transform" />
-          </div>
-        </Link>
+          
+          <button onClick={onRecordClick} className="w-10 h-10 rounded-full bg-coral/10 flex items-center justify-center border border-red-500/30 hover:bg-coral/20 hover:scale-105 transition-all text-coral group relative">
+            <Mic className="w-5 h-5 group-hover:animate-pulse" />
+            <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-coral animate-pulse" />
+          </button>
+        </div>
       </div>
-    )}
+      
+      <h3 className="font-black uppercase leading-none mb-3 text-xl md:text-2xl truncate flex items-center gap-2">
+        <span>{event.title}</span>
+        {event.player && (
+          <>
+             <span className="text-muted-foreground text-sm font-bold opacity-50">•</span>
+             <span className="text-sm font-bold text-foreground">{event.player}</span>
+          </>
+        )}
+      </h3>
+      
+      <p className={`text-sm md:text-base text-muted-foreground leading-relaxed mb-6 w-full break-words ${isActive ? '' : 'line-clamp-3'}`}>
+        {event.desc}
+      </p>
+
+      {event.type === 'half' && (
+        <div className="mb-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-white/5 pb-2">
+            <span className="font-black text-xs uppercase tracking-widest text-[#FF7F50]">Join Stand</span>
+            <span className="text-[10px] text-muted-foreground font-black uppercase tracking-widest flex items-center gap-1.5">
+               <span className="w-1.5 h-1.5 rounded-full bg-[#FF7F50] animate-pulse" /> 12.4K FANS ACTIVE
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <Link 
+              href="/stands/1" 
+              className="bg-gradient-to-r from-[#75fbd9]/25 to-black hover:from-[#75fbd9]/35 hover:to-black/80 border border-[#75fbd9]/40 hover:brightness-110 transition-all rounded-[1.5rem] p-4 flex flex-col items-center justify-center group shadow-[0_0_20px_rgba(117,251,217,0.05)] cursor-pointer text-center"
+            >
+              <div className="w-10 h-10 rounded-full bg-[#75fbd9]/10 flex items-center justify-center shrink-0 mb-2 group-hover:scale-110 transition-transform">
+                <Mic className="w-5 h-5 text-[#75fbd9]" />
+              </div>
+              <span className="font-black tracking-widest text-xs uppercase text-foreground mb-0.5">← {team1Short} STAND</span>
+              <span className="text-[8px] text-muted-foreground font-mono">Replays & Live Debates</span>
+            </Link>
+            
+            <Link 
+              href="/stands/2" 
+              className="bg-gradient-to-r from-[#FF4500]/25 to-black hover:from-[#FF4500]/35 hover:to-black/80 border border-[#FF4500]/40 hover:brightness-110 transition-all rounded-[1.5rem] p-4 flex flex-col items-center justify-center group shadow-[0_0_20px_rgba(255,69,0,0.05)] cursor-pointer text-center"
+            >
+              <div className="w-10 h-10 rounded-full bg-[#FF4500]/10 flex items-center justify-center shrink-0 mb-2 group-hover:scale-110 transition-transform">
+                <Mic className="w-5 h-5 text-[#FF4500]" />
+              </div>
+              <span className="font-black tracking-widest text-xs uppercase text-foreground mb-0.5">{team2Short} STAND →</span>
+              <span className="text-[8px] text-muted-foreground font-mono">Replays & Live Debates</span>
+            </Link>
+          </div>
+        </div>
+      )}
     
     {/* Voice Notes List */}
     {event.type !== 'half' && (
@@ -179,9 +200,10 @@ const EventCard = ({ event, isActive, voiceNotes, onRecordClick, echoedNotes, ha
         ))}
       </div>
       </div>
-    )}
-  </div>
-);
+      )}
+    </div>
+  );
+};
 
 
 export default function LivePulseView({ isMatchFinished = false, matchId }: { isMatchFinished?: boolean, matchId?: string }) {
@@ -584,7 +606,7 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
                     className={`hidden md:flex col-span-1 transition-all duration-500 cursor-pointer flex-col ${prevEvent ? 'opacity-30 scale-95 blur-[2px] hover:blur-none hover:opacity-50' : 'opacity-0 pointer-events-none'}`}
                     onClick={() => prevEvent && setActiveMinute(prevEvent.minute)}
                  >
-                    {prevEvent && <EventCard event={prevEvent} isActive={false} voiceNotes={localVoiceNotes} echoedNotes={echoedNotes} handleEcho={handleEcho} onRecordClick={() => setIsRecordingModalOpen(true)} />}
+                    {prevEvent && <EventCard event={prevEvent} isActive={false} voiceNotes={localVoiceNotes} echoedNotes={echoedNotes} handleEcho={handleEcho} onRecordClick={() => setIsRecordingModalOpen(true)} matchId={matchId} />}
                  </div>
 
                  {/* Active Card */}
@@ -595,7 +617,8 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
                     voiceNotes={localVoiceNotes}
                     echoedNotes={echoedNotes}
                     handleEcho={handleEcho}
-                    onRecordClick={() => setIsRecordingModalOpen(true)} />
+                    onRecordClick={() => setIsRecordingModalOpen(true)}
+                    matchId={matchId} />
                  </div>
 
                  {/* Next Card */}
@@ -603,7 +626,7 @@ export default function LivePulseView({ isMatchFinished = false, matchId }: { is
                     className={`hidden md:flex col-span-1 transition-all duration-500 cursor-pointer flex-col ${nextEvent ? 'opacity-30 scale-95 blur-[2px] hover:blur-none hover:opacity-50' : 'opacity-0 pointer-events-none'}`}
                     onClick={() => nextEvent && setActiveMinute(nextEvent.minute)}
                  >
-                    {nextEvent && <EventCard event={nextEvent} isActive={false} voiceNotes={localVoiceNotes} echoedNotes={echoedNotes} handleEcho={handleEcho} onRecordClick={() => setIsRecordingModalOpen(true)} />}
+                    {nextEvent && <EventCard event={nextEvent} isActive={false} voiceNotes={localVoiceNotes} echoedNotes={echoedNotes} handleEcho={handleEcho} onRecordClick={() => setIsRecordingModalOpen(true)} matchId={matchId} />}
                  </div>
 
                </div>
