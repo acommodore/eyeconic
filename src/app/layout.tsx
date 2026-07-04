@@ -38,7 +38,7 @@ export default function RootLayout({
           </ThemeProvider>
         </AuthProvider>
         <GlobalMatchListener />
-        <Toaster theme="dark" position="top-center" />
+        <Toaster theme="dark" position="bottom-center" />
       </body>
     </html>
   );

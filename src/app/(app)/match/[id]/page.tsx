@@ -1883,25 +1883,54 @@ function LiveVibeAndTactics({ matchInfo }: { matchInfo: any }) {
     return () => clearInterval(interval);
   }, []);
 
-  const generateWavePath = (isTop: boolean) => {
+  const generateTrustPath1 = () => {
     const points = [];
     for (let i = 0; i <= 90; i++) {
       const x = (i / 90) * 100;
-      const base = Math.sin(i * 0.12 + waveOffset) * 12;
-      const detail = Math.cos(i * 0.3 - waveOffset * 0.8) * 4;
-      let height = Math.abs(base + detail);
+      let baseVal = 70;
       
-      if (isTop && fanVote === 'confident') height *= 1.3;
-      if (!isTop && fanVote === 'worried') height *= 0.8;
+      // controversial tactical change/substitution sharp-drop emulation
+      if (i >= 50 && i <= 65) {
+        const t = (i - 50) / 15;
+        baseVal = 70 - t * 40;
+      } else if (i > 65) {
+        baseVal = 30 + Math.sin((i - 65) * 0.2 + waveOffset) * 5;
+      } else {
+        baseVal = 70 + Math.sin(i * 0.15 + waveOffset) * 4;
+      }
+      
+      if (fanVote === 'confident') baseVal += 10;
+      if (fanVote === 'worried') baseVal -= 15;
 
-      const y = isTop ? 50 - height : 50 + height;
+      const y = 100 - Math.min(Math.max(baseVal, 5), 95);
       points.push(`${x}% ${y}%`);
     }
-    return `M 0% 50% L ${points.join(' L ')} L 100% 50% Z`;
+    return `M 0% 100% L ${points.join(' L ')} L 100% 100% Z`;
   };
 
-  const team1Label = matchInfo?.team1?.toUpperCase() || "HOME";
-  const team2Label = matchInfo?.team2?.toUpperCase() || "AWAY";
+  const generateTrustPath2 = () => {
+    const points = [];
+    for (let i = 0; i <= 90; i++) {
+      const x = (i / 90) * 100;
+      let baseVal = 45;
+      
+      if (i >= 50 && i <= 65) {
+        const t = (i - 50) / 15;
+        baseVal = 45 + t * 20;
+      } else if (i > 65) {
+        baseVal = 65 + Math.sin((i - 65) * 0.1 - waveOffset * 0.5) * 3;
+      } else {
+        baseVal = 45 + Math.cos(i * 0.1 - waveOffset * 0.5) * 3;
+      }
+
+      const y = 100 - Math.min(Math.max(baseVal, 5), 95);
+      points.push(`${x}% ${y}%`);
+    }
+    return `M 0% 100% L ${points.join(' L ')} L 100% 100% Z`;
+  };
+
+  const team1Label = matchInfo?.team1?.toUpperCase() || "LIV";
+  const team2Label = matchInfo?.team2?.toUpperCase() || "MCI";
 
   const handleGraphClick = () => {
     if (!hasVotedAs) {
@@ -1931,7 +1960,13 @@ function LiveVibeAndTactics({ matchInfo }: { matchInfo: any }) {
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
 
       <div className="flex items-center justify-between z-10 relative">
-        <h4 className="text-[10px] font-black tracking-widest text-gray-500 uppercase">LIVE VIBE & TACTICS</h4>
+        <div className="flex flex-col">
+          <h4 className="text-[10px] font-black tracking-widest text-gray-500 uppercase">LINEUP CONFIDENCE</h4>
+          <span className="text-[7px] font-bold text-muted-foreground/60 tracking-wider flex items-center gap-1 mt-0.5">
+            <span className="inline-block w-1 h-1 bg-[#00FF66] rounded-full animate-pulse"></span>
+            Updated live on user player-ratings
+          </span>
+        </div>
         {neutralVerdict ? (
           <span className="bg-[#00FF66]/10 border border-[#00FF66]/30 rounded-full px-2.5 py-0.5 text-[8px] font-black text-[#00FF66] tracking-widest uppercase">
             [ 🟢 NEUTRAL VERDICT: {neutralVerdict} ]
@@ -1954,30 +1989,30 @@ function LiveVibeAndTactics({ matchInfo }: { matchInfo: any }) {
         <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
           <defs>
             <linearGradient id="cyanGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#00F2FE" stopOpacity="0.25" />
+              <stop offset="0%" stopColor="#00F2FE" stopOpacity="0.15" />
               <stop offset="100%" stopColor="#00F2FE" stopOpacity="0.0" />
             </linearGradient>
             <linearGradient id="redGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FF4500" stopOpacity="0.0" />
-              <stop offset="100%" stopColor="#FF4500" stopOpacity="0.25" />
+              <stop offset="0%" stopColor="#FF4500" stopOpacity="0.15" />
+              <stop offset="100%" stopColor="#FF4500" stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
           <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(255,255,255,0.15)" strokeWidth="0.5" strokeDasharray="2,2" />
-          <path d={generateWavePath(true)} fill="url(#cyanGrad)" stroke="#00F2FE" strokeWidth="1" />
-          <path d={generateWavePath(false)} fill="url(#redGrad)" stroke="#FF4500" strokeWidth="1" />
+          <path d={generateTrustPath2()} fill="url(#redGrad)" stroke="#FF4500" strokeWidth="1.5" />
+          <path d={generateTrustPath1()} fill="url(#cyanGrad)" stroke="#00F2FE" strokeWidth="1.5" />
         </svg>
 
-        <div className="absolute top-2 left-3 text-[7px] font-mono text-muted-foreground/30 uppercase tracking-widest pointer-events-none">
-          {team1Label} VIBE
+        <div className="absolute top-2 left-3 text-[8px] font-black text-white/50 uppercase tracking-widest pointer-events-none">
+          {team1Label} LINEUP TRUST
         </div>
-        <div className="absolute top-2 right-3 text-[7px] font-mono text-muted-foreground/30 uppercase tracking-widest pointer-events-none">
+        <div className="absolute top-2 right-3 text-[8px] font-black text-[#00F2FE]/60 uppercase tracking-widest pointer-events-none">
           CONFIDENT
         </div>
-        <div className="absolute bottom-2 left-3 text-[7px] font-mono text-muted-foreground/30 uppercase tracking-widest pointer-events-none">
-          {team2Label} VIBE
+        <div className="absolute bottom-2 left-3 text-[8px] font-black text-white/50 uppercase tracking-widest pointer-events-none">
+          {team2Label} LINEUP TRUST
         </div>
-        <div className="absolute bottom-2 right-3 text-[7px] font-mono text-muted-foreground/30 uppercase tracking-widest pointer-events-none">
+        <div className="absolute bottom-2 right-3 text-[8px] font-black text-[#FF4500]/60 uppercase tracking-widest pointer-events-none">
           WORRIED
         </div>
 
