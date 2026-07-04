@@ -23,46 +23,26 @@ export default function StandsPage() {
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-[#00F2FE]/5 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-[#FF4500]/5 blur-[120px] pointer-events-none" />
 
-      {/* Sticky Header Navigation Ribbon */}
-      <div className="sticky top-0 z-50 bg-[#020202]/85 backdrop-blur-xl border-b border-white/5 px-4 md:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex gap-2 overflow-x-auto pb-2 hover-scrollbar hide-scrollbar-mobile flex-1">
-          {[
-            { id: "live-now", label: "LIVE NOW", icon: Radio, activeColor: "bg-[#00F2FE]/10 border-[#00F2FE]/30 text-[#00F2FE] shadow-[0_0_20px_rgba(0,242,254,0.15)]" },
-            { id: "scheduled", label: "SCHEDULED", icon: Calendar, activeColor: "bg-[#FFB300]/10 border-[#FFB300]/30 text-[#FFB300] shadow-[0_0_20px_rgba(255,179,0,0.15)]" },
-            { id: "trending", label: "TOP VOICES", icon: Activity, activeColor: "bg-[#00FF66]/10 border-[#00FF66]/30 text-[#00FF66] shadow-[0_0_20px_rgba(0,255,102,0.15)]" },
-            { id: "my-clubs", label: "MY CLUBS", icon: Shield, activeColor: "bg-white/10 border-white/20 text-white" },
-          ].map(tab => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => scrollToSection(tab.id)}
-                className={`px-5 py-2 rounded-full border text-xs font-black tracking-widest flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
-                  isActive 
-                    ? tab.activeColor 
-                    : "border-white/5 text-muted-foreground/60 hover:bg-white/5 hover:text-foreground"
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${tab.id === 'live-now' && isActive ? 'animate-pulse' : ''}`} />
-                {tab.label}
-              </button>
-            );
-          })}
+      <div className="p-4 md:p-8 space-y-12 relative z-10">
+        
+        {/* Page Title & Action Header */}
+        <div className="flex items-center justify-between">
+          <div className="flex flex-col text-left">
+            <h1 className="text-2xl font-black tracking-[0.2em] uppercase drop-shadow-md">STANDS</h1>
+            <div className="flex items-center gap-2 mt-1">
+              <div className="w-1.5 h-1.5 rounded-full bg-[#00F2FE] animate-pulse" />
+              <span className="text-[9px] text-[#00F2FE] font-mono tracking-widest uppercase">Live Debates & Narrative Forums</span>
+            </div>
+          </div>
+          <Link 
+            href="/stands/create"
+            className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-full border border-[#00F2FE]/40 hover:border-[#00F2FE] text-foreground hover:text-black hover:bg-[#00F2FE] font-black text-xs tracking-widest uppercase transition-all shadow-[0_0_15px_rgba(0,242,254,0.1)] hover:shadow-[0_0_25px_rgba(0,242,254,0.3)] shrink-0 animate-pulse-slow"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Push Agenda
+          </Link>
         </div>
 
-        {/* Create Stand Button */}
-        <Link 
-          href="/stands/create"
-          className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-full border border-[#00F2FE]/40 hover:border-[#00F2FE] text-foreground hover:text-black hover:bg-[#00F2FE] font-black text-xs tracking-widest uppercase transition-all shadow-[0_0_15px_rgba(0,242,254,0.1)] hover:shadow-[0_0_25px_rgba(0,242,254,0.3)] shrink-0"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          Push Agenda
-        </Link>
-      </div>
-
-      <div className="p-4 md:p-8 space-y-16 relative z-10">
-        
         {/* HERO SECTION: Featured Live Stand */}
         <motion.section 
           initial={{ opacity: 0, y: 15 }}
@@ -74,7 +54,7 @@ export default function StandsPage() {
           <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1614632537423-1e6c2e7e0aab?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center opacity-30 group-hover:scale-105 transition-transform duration-1000 z-0 mix-blend-overlay" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#020202] via-[#020202]/90 to-transparent z-10" />
           
-          <div className="relative z-20 p-6 md:p-12 flex flex-col lg:flex-row items-end justify-between gap-8 min-h-[420px]">
+          <div className="relative z-20 p-5 md:p-8 flex flex-col lg:flex-row items-end justify-between gap-6">
             <div className="max-w-2xl text-left">
               <div className="flex flex-wrap items-center gap-3 mb-6">
                 <span className="px-3 py-1.5 rounded-full bg-[#FF4500]/10 border border-[#FF4500]/30 text-[9px] font-black tracking-widest text-[#FF4500] flex items-center gap-1.5 shadow-[0_0_15px_rgba(255,69,0,0.15)] uppercase">
