@@ -2,19 +2,30 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Clock, Shield, Flame, Radio, Calendar, Activity, Mic, Plus, Bell } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import { Clock, Shield, Flame, Radio, Calendar, Activity, Mic, Plus, Bell, ArrowLeft, Zap, ChevronDown, Camera, Sparkles } from "lucide-react";
 
 export default function StandsPage() {
-  const [activeTab, setActiveTab] = useState("live-now");
+  const router = useRouter();
+  
+  // Modal State
+  const [isPushAgendaOpen, setIsPushAgendaOpen] = useState(false);
+  const [agendaTitle, setAgendaTitle] = useState("");
+  const [heatLevel, setHeatLevel] = useState(50);
+  const [hasCover, setHasCover] = useState(false);
+  const [isMatchSelectOpen, setIsMatchSelectOpen] = useState(false);
+  
+  const availableMatches = [
+    { team1: "MCI", team2: "ARS", logo1: "https://crests.football-data.org/65.svg", logo2: "https://crests.football-data.org/57.svg" },
+    { team1: "LIV", team2: "CHE", logo1: "https://crests.football-data.org/64.svg", logo2: "https://crests.football-data.org/61.svg" },
+    { team1: "MUN", team2: "TOT", logo1: "https://crests.football-data.org/66.svg", logo2: "https://crests.football-data.org/73.svg" }
+  ];
 
-  const scrollToSection = (id: string) => {
-    setActiveTab(id);
-    const element = document.getElementById(id);
-    if (element) {
-      const y = element.getBoundingClientRect().top + window.scrollY - 100;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
+  const [targetMatch, setTargetMatch] = useState(availableMatches[0]);
+
+  const handlePushAgenda = () => {
+    router.push("/stands/moderate");
   };
 
   return (
@@ -25,24 +36,6 @@ export default function StandsPage() {
 
       <div className="p-4 md:p-8 space-y-12 relative z-10">
         
-        {/* Page Title & Action Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex flex-col text-left">
-            <h1 className="text-2xl font-black tracking-[0.2em] uppercase drop-shadow-md">STANDS</h1>
-            <div className="flex items-center gap-2 mt-1">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#00F2FE] animate-pulse" />
-              <span className="text-[9px] text-[#00F2FE] font-mono tracking-widest uppercase">Live Debates & Narrative Forums</span>
-            </div>
-          </div>
-          <Link 
-            href="/stands/create"
-            className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-full border border-[#00F2FE]/40 hover:border-[#00F2FE] text-foreground hover:text-black hover:bg-[#00F2FE] font-black text-xs tracking-widest uppercase transition-all shadow-[0_0_15px_rgba(0,242,254,0.1)] hover:shadow-[0_0_25px_rgba(0,242,254,0.3)] shrink-0 animate-pulse-slow"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Push Agenda
-          </Link>
-        </div>
-
         {/* HERO SECTION: Featured Live Stand */}
         <motion.section 
           initial={{ opacity: 0, y: 15 }}
@@ -198,7 +191,7 @@ export default function StandsPage() {
           </div>
         </section>
 
-        {/* COMPACT TOP VOICES & MY CLUBS (Reduced space layout) */}
+        {/* COMPACT TOP VOICES & MY CLUBS */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           
           {/* TOP VOICES */}
@@ -260,7 +253,7 @@ export default function StandsPage() {
                   <div className="flex-1 min-w-0">
                     <h4 className="font-bold text-xs text-foreground truncate">{club.name}</h4>
                     <p className={`text-[8px] font-black mt-0.5 flex items-center gap-1 uppercase tracking-widest truncate ${club.color}`}>
-                      {club.active && <span className={`w-1 h-1 rounded-full bg-current ${idx === 0 ? 'animate-pulse' : ''}`} />}
+                      {club.active && <span className={`w-1.5 h-1.5 rounded-full bg-current ${idx === 0 ? 'animate-pulse' : ''}`} />}
                       {club.live}
                     </p>
                   </div>
@@ -271,6 +264,157 @@ export default function StandsPage() {
         </div>
 
       </div>
+
+      {/* Floating Action Button (FAB) - Twitter/X style */}
+      <button 
+        onClick={() => setIsPushAgendaOpen(true)}
+        className="fixed bottom-6 right-6 z-50 bg-[#00F2FE] text-black w-14 h-14 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(0,242,254,0.4)] hover:shadow-[0_0_30px_rgba(0,242,254,0.65)] hover:scale-110 active:scale-95 transition-all cursor-pointer border border-[#00F2FE]/20"
+        title="Push Agenda"
+      >
+        <Plus className="w-6 h-6 stroke-[3]" />
+      </button>
+
+      {/* Push Agenda Form Overlay Modal */}
+      <AnimatePresence>
+        {isPushAgendaOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+            {/* Click outside to close */}
+            <div className="absolute inset-0" onClick={() => setIsPushAgendaOpen(false)} />
+            
+            {/* Modal Body */}
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative w-full max-w-lg bg-[#0c0c0c] border border-white/10 rounded-[2rem] p-6 shadow-[0_0_50px_rgba(0,242,254,0.15)] flex flex-col gap-5 max-h-[85vh] overflow-y-auto z-10"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between pb-3 border-b border-white/5">
+                <button 
+                  onClick={() => setIsPushAgendaOpen(false)}
+                  className="group w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 transition-all cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4 text-white/70 group-hover:text-white" />
+                </button>
+                <div className="flex items-center gap-1.5">
+                  <Zap className="w-3.5 h-3.5 text-[#00F2FE] animate-pulse" />
+                  <span className="text-xs font-black tracking-widest uppercase">Push Agenda</span>
+                </div>
+                <div className="w-9 h-9 rounded-full overflow-hidden border border-white/10 bg-black">
+                  <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aye" alt="Avatar" className="w-full h-full animate-pulse-slow" />
+                </div>
+              </div>
+
+              {/* Match Selection Dropdown */}
+              <div className="relative">
+                <div 
+                  onClick={() => setIsMatchSelectOpen(!isMatchSelectOpen)}
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between hover:bg-white/10 cursor-pointer transition-all"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex -space-x-2.5">
+                      <img src={targetMatch.logo1} className="w-7 h-7 rounded-full bg-white/10 p-0.5 border border-white/10" />
+                      <img src={targetMatch.logo2} className="w-7 h-7 rounded-full bg-white/10 p-0.5 border border-white/10 z-10" />
+                    </div>
+                    <span className="text-xs font-black uppercase tracking-wider text-white">
+                      {targetMatch.team1} <span className="text-white/30 mx-0.5">VS</span> {targetMatch.team2}
+                    </span>
+                  </div>
+                  <ChevronDown className={`w-4 h-4 text-white/70 transition-transform duration-300 ${isMatchSelectOpen ? 'rotate-180' : ''}`} />
+                </div>
+
+                {isMatchSelectOpen && (
+                  <div className="absolute top-full mt-2 left-0 w-full bg-[#121212] border border-white/10 rounded-2xl p-1.5 shadow-2xl z-50">
+                    {availableMatches.map((m, idx) => (
+                      <div 
+                        key={idx}
+                        onClick={() => { setTargetMatch(m); setIsMatchSelectOpen(false); }}
+                        className="w-full p-2.5 flex items-center gap-3 rounded-xl hover:bg-white/5 cursor-pointer transition-colors"
+                      >
+                        <div className="flex -space-x-1.5">
+                          <img src={m.logo1} className="w-6 h-6 rounded-full bg-white/10 p-0.5" />
+                          <img src={m.logo2} className="w-6 h-6 rounded-full bg-white/10 p-0.5 z-10" />
+                        </div>
+                        <span className="font-bold uppercase tracking-wider text-white text-xs">
+                          {m.team1} <span className="text-white/30">VS</span> {m.team2}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Agenda Headline Input */}
+              <div className="flex flex-col gap-3 bg-white/5 border border-white/10 rounded-2xl p-4 text-left">
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] font-black tracking-widest text-white/55 uppercase flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-yellow-400" /> Headline
+                  </span>
+                  <span className={`text-[8px] font-mono font-bold ${agendaTitle.length > 35 ? 'text-red-500' : 'text-white/40'}`}>{agendaTitle.length}/40</span>
+                </div>
+                <textarea 
+                  placeholder="E.g. PALMER IS THE SYSTEM." 
+                  maxLength={40}
+                  rows={2}
+                  value={agendaTitle}
+                  onChange={(e) => setAgendaTitle(e.target.value)}
+                  className="w-full bg-transparent border-none p-0 text-xl font-black uppercase tracking-tighter focus:outline-none focus:ring-0 placeholder:text-white/10 resize-none text-white leading-tight"
+                />
+              </div>
+
+              {/* Cover evidence selection */}
+              <div className="flex flex-col gap-3 bg-white/5 border border-white/10 rounded-2xl p-4 text-left">
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] font-black tracking-widest text-white/55 uppercase flex items-center gap-1.5">
+                    <Camera className="w-3.5 h-3.5 text-white/40" /> Evidence
+                  </span>
+                  <span className="text-[7px] text-white/40 tracking-wider font-mono">OPTIONAL</span>
+                </div>
+                <button 
+                  onClick={() => setHasCover(!hasCover)}
+                  className={`w-full aspect-[2.4] rounded-xl border flex flex-col items-center justify-center gap-2 transition-all duration-300 overflow-hidden relative group ${hasCover ? 'border-[#00F2FE]/50 bg-[#00F2FE]/5' : 'border-white/10 border-dashed bg-white/[0.01] hover:border-white/20 hover:bg-white/5'}`}
+                >
+                  <Camera className={`w-5 h-5 ${hasCover ? 'text-[#00F2FE]' : 'text-white/30'}`} />
+                  <span className={`text-[9px] font-black tracking-wider uppercase ${hasCover ? 'text-[#00F2FE]' : 'text-white/30'}`}>
+                    {hasCover ? "EVIDENCE ATTACHED" : "ADD SCREENSHOT / CLIP"}
+                  </span>
+                </button>
+              </div>
+
+              {/* Heat Slider */}
+              <div className="flex flex-col gap-4 bg-white/5 border border-white/10 rounded-2xl p-4 text-left relative overflow-hidden">
+                <div className="flex items-center justify-between relative z-10">
+                  <span className="text-[9px] font-black tracking-widest text-white/55 uppercase flex items-center gap-1.5">
+                    <Flame className={`w-3.5 h-3.5 ${heatLevel > 70 ? 'text-red-500 animate-pulse' : heatLevel > 30 ? 'text-yellow-400' : 'text-[#00F2FE]'}`} /> 
+                    Temperature
+                  </span>
+                  <span className="text-xs font-black font-mono text-white/80">{heatLevel}%</span>
+                </div>
+                <input 
+                  type="range" 
+                  min="0" 
+                  max="100" 
+                  value={heatLevel}
+                  onChange={(e) => setHeatLevel(parseInt(e.target.value))}
+                  className="w-full h-1 bg-white/15 rounded-full appearance-none cursor-pointer outline-none relative z-10"
+                  style={{ 
+                    background: `linear-gradient(to right, ${heatLevel > 70 ? '#FF3B30' : heatLevel > 30 ? '#FFCC00' : '#00F2FE'} ${heatLevel}%, rgba(255,255,255,0.1) ${heatLevel}%)` 
+                  }}
+                />
+              </div>
+
+              {/* Action Buttons */}
+              <button 
+                onClick={handlePushAgenda}
+                disabled={!agendaTitle.trim()}
+                className="w-full bg-[#00F2FE] disabled:bg-white/10 disabled:text-white/30 text-black font-black tracking-widest text-xs py-3.5 rounded-2xl hover:bg-white transition-all shadow-[0_0_20px_rgba(0,242,254,0.25)] uppercase mt-2"
+              >
+                Launch Room
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
