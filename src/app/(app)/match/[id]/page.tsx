@@ -2017,8 +2017,8 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                     onClick={() => castVote("stronger_home")}
                     className="flex flex-col items-center justify-center p-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl transition-all gap-1.5 group"
                   >
-                    <img src={matchInfo?.team1Logo} className="w-5 h-5 object-contain group-hover:scale-110 transition-transform" />
-                    <span className="text-[7.5px] font-black uppercase text-muted-foreground group-hover:text-foreground tracking-widest text-center whitespace-nowrap overflow-hidden text-ellipsis w-full">{team1Short} stronger</span>
+                    <img src={matchInfo?.logo1} className="w-5 h-5 object-contain group-hover:scale-110 transition-transform" />
+                    <span className="text-[7.5px] font-black uppercase text-muted-foreground group-hover:text-foreground tracking-widest text-center whitespace-nowrap overflow-hidden text-ellipsis w-full">{team1Short}</span>
                   </button>
                   <button 
                     onClick={() => castVote("stronger_draw")}
@@ -2031,8 +2031,8 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                     onClick={() => castVote("stronger_away")}
                     className="flex flex-col items-center justify-center p-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl transition-all gap-1.5 group"
                   >
-                    <img src={matchInfo?.team2Logo} className="w-5 h-5 object-contain group-hover:scale-110 transition-transform" />
-                    <span className="text-[7.5px] font-black uppercase text-muted-foreground group-hover:text-foreground tracking-widest text-center whitespace-nowrap overflow-hidden text-ellipsis w-full">{team2Short} stronger</span>
+                    <img src={matchInfo?.logo2} className="w-5 h-5 object-contain group-hover:scale-110 transition-transform" />
+                    <span className="text-[7.5px] font-black uppercase text-muted-foreground group-hover:text-foreground tracking-widest text-center whitespace-nowrap overflow-hidden text-ellipsis w-full">{team2Short}</span>
                   </button>
                 </div>
               </div>
@@ -2080,7 +2080,7 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                 <div className="space-y-1">
                   <div className="flex justify-between items-center text-[9px] font-mono">
                     <span className="text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                      <img src={matchInfo?.team1Logo} className="w-3.5 h-3.5 object-contain" />
+                      <img src={matchInfo?.logo1} className="w-3.5 h-3.5 object-contain" />
                       {team1Name} FANS
                     </span>
                     <span className="font-black text-[#00FF66]">
@@ -2102,7 +2102,7 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                 <div className="space-y-1">
                   <div className="flex justify-between items-center text-[9px] font-mono">
                     <span className="text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                      <img src={matchInfo?.team2Logo} className="w-3.5 h-3.5 object-contain" />
+                      <img src={matchInfo?.logo2} className="w-3.5 h-3.5 object-contain" />
                       {team2Name} FANS
                     </span>
                     <span className="font-black text-[#FF4500]">
@@ -2148,7 +2148,7 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                 {(() => {
                   const isHomeSupporter = userRole === 'home';
                   const teamName = isHomeSupporter ? team1Name : team2Name;
-                  const logo = isHomeSupporter ? matchInfo?.team1Logo : matchInfo?.team2Logo;
+                  const logo = isHomeSupporter ? matchInfo?.logo1 : matchInfo?.logo2;
                   const seed = isHomeSupporter ? homeSeed : awaySeed;
                   const activeOffset = isHomeSupporter ? liveOffset : -liveOffset;
                   
@@ -2203,7 +2203,7 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                 {(() => {
                   const isOpponentHome = userRole === 'away';
                   const teamName = isOpponentHome ? team1Name : team2Name;
-                  const logo = isOpponentHome ? matchInfo?.team1Logo : matchInfo?.team2Logo;
+                  const logo = isOpponentHome ? matchInfo?.logo1 : matchInfo?.logo2;
                   const seed = isOpponentHome ? homeSeed : awaySeed;
                   const activeOffset = isOpponentHome ? liveOffset : -liveOffset;
                   
