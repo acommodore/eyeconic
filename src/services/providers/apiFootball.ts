@@ -1,0 +1,155 @@
+import { Match, TimelineEvent } from '@/types/match';
+import { MatchProvider } from './types';
+
+export class ApiFootballProvider implements MatchProvider {
+  private apiKey: string;
+  private baseUrl: string = 'https://v3.football.api-sports.io';
+
+  constructor() {
+    this.apiKey = process.env.API_FOOTBALL_KEY || '';
+  }
+
+  private async fetchFromApi(endpoint: string): Promise<any> {
+    if (!this.apiKey) {
+      console.warn('API_FOOTBALL_KEY is missing. Using empty mock response fallback.');
+      return { response: [] };
+    }
+
+    try {
+      const response = await fetch(`${this.baseUrl}/${endpoint}`, {
+        method: 'GET',
+        headers: {
+          'x-apisports-key': this.apiKey,
+          'x-apisports-host': 'v3.football.api-sports.io',
+        },
+        next: { revalidate: 30 }, // Cache response for 30s
+      });
+
+      if (!response.ok) {
+        throw new Error(`API-Football error: ${response.status} ${response.statusText}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Failed to fetch from API-Football:', error);
+      return { response: [] };
+    }
+  }
+
+  private mapStatus(shortStatus: string): string {
+    const liveStatuses = ['1H', '2H', 'HT', 'ET', 'P', 'BT', 'LIVE'];
+    const finishedStatuses = ['FT', 'AET', 'PEN', 'INT', 'FT'];
+    
+    if (liveStatuses.includes(shortStatus)) return 'live';
+    if (finishedStatuses.includes(shortStatus)) return 'finished';
+    return 'upcoming';
+  }
+
+  private mapMatch(apiFixture: any): Match {
+    const { fixture, league, teams, goals } = apiFixture;
+    const status = this.mapStatus(fixture.status.short);
+    
+    let timeStr = 'NS';
+    if (status === 'live') {
+      timeStr = `${fixture.status.elapsed}'`;
+    } else if (status === 'finished') {
+      timeStr = 'FT';
+    } else {
+      // Upcoming
+      const date = new Date(fixture.date);
+      timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    const scoreStr = status !== 'upcoming' ? `${goals.home ?? 0} - ${goals.away ?? 0}` : undefined;
+
+    const baseMatch: Match = {
+      id: fixture.id,
+      team1: teams.home.name,
+      team2: teams.away.name,
+      logo1: teams.home.logo,
+      logo2: teams.away.logo,
+      score: scoreStr,
+      time: timeStr,
+      league: league.name,
+      status: status,
+    };
+
+    return this.enrichEmotionalData(baseMatch);
+  }
+
+  private enrichEmotionalData(match: Match): Match {
+    const seed = match.id;
+    const chaos = (seed % 40) + 60;
+    const tactical = ((seed * 3) % 50) + 30;
+    const rivalry = ((seed * 7) % 30) + 70;
+    const surprise = ((seed * 9) % 50) + 40;
+    
+    const moods = ["Hysterical", "Electric", "Tense", "Anxious", "Furious"];
+    const moodEmojis = ["🤯", "⚡", "😰", "😬", "🤬"];
+    const moodIndex = seed % moods.length;
+    
+    const statuses = ["Absolute Chaos", "Tactical Masterclass", "Nerve-Wracking", "High Intensity", "Aggressive Gridlock"];
+    const statusColors = ["text-[#FF4500]", "text-[#00F2FE]", "text-yellow-500", "text-purple-500", "text-pink-500"];
+    const statusEmojis = ["🤯", "🧠", "😰", "🔥", "⚔️"];
+    const statusIndex = (seed * 2) % statuses.length;
+
+    return {
+      ...match,
+      pulseStatus: statuses[statusIndex],
+      pulseEmoji: statusEmojis[statusIndex],
+      pulseColor: statusColors[statusIndex],
+      insight: `A high stakes battle in the ${match.league}. Fans are reporting a ${moods[moodIndex].toLowerCase()} mood in the stands.`,
+      emotionalMvp: match.team1 === "Manchester City" || match.team1 === "Chelsea" ? "Cole Palmer" : "De Bruyne",
+      polarizingPlayer: match.team2 === "Arsenal" || match.team2 === "Spurs" ? "Saka" : "Son",
+      fanMood: moods[moodIndex],
+      fanMoodEmoji: moodEmojis[moodIndex],
+      metrics: { chaos, tactical, rivalry, surprise },
+      volatility: Math.round((chaos + rivalry) / 2),
+      triggers: [
+        `[${Math.floor(chaos/2)}' MOMENTUM SHIFT]`,
+        `[🔥 HIGH TENSION]`
+      ],
+    };
+  }
+
+  async getLiveMatches(): Promise<Match[]> {
+    const data = await this.fetchFromApi('fixtures?live=all');
+    return (data.response || []).map((f: any) => this.mapMatch(f));
+  }
+
+  async getMatchById(id: string | number): Promise<Match | undefined> {
+    const data = await this.fetchFromApi(`fixtures?id=${id}`);
+    const fixtures = data.response || [];
+    if (fixtures.length === 0) return undefined;
+    
+    const match = this.mapMatch(fixtures[0]);
+    // Inject events automatically into match details
+    const events = await this.getMatchEvents(id);
+    match.timelineEvents = events;
+    return match;
+  }
+
+  async getUpcomingMatches(): Promise<Match[]> {
+    // Fetch upcoming fixtures (next 15)
+    const data = await this.fetchFromApi('fixtures?next=15');
+    return (data.response || []).map((f: any) => this.mapMatch(f));
+  }
+
+  async getFinishedMatches(): Promise<Match[]> {
+    // Fetch finished fixtures (last 15)
+    const data = await this.fetchFromApi('fixtures?last=15');
+    return (data.response || []).map((f: any) => this.mapMatch(f));
+  }
+
+  async getMatchEvents(id: string | number): Promise<TimelineEvent[]> {
+    const data = await this.fetchFromApi(`fixtures/events?fixture=${id}`);
+    return (data.response || []).map((e: any, index: number) => ({
+      id: index + 1,
+      time: `${e.time.elapsed}'`,
+      team: e.team.name,
+      type: e.type.toLowerCase(),
+      player: e.player.name || 'Unknown Player',
+      detail: e.detail || '',
+    }));
+  }
+}
