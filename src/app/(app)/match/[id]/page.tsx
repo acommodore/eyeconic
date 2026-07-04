@@ -2045,11 +2045,11 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                 </div>
                 <div className="grid grid-cols-5 gap-1.5">
                   {[
-                    { label: "Very Confident", emoji: "🤩", value: "very_confident" },
-                    { label: "Confident", emoji: "🙂", value: "confident" },
-                    { label: "Neutral", emoji: "😐", value: "neutral" },
-                    { label: "Worried", emoji: "🙁", value: "worried" },
-                    { label: "Very Worried", emoji: "😡", value: "very_worried" }
+                    { label: "Very Confident", shortLabel: "V. Confident", emoji: "🤩", value: "very_confident" },
+                    { label: "Confident", shortLabel: "Confident", emoji: "🙂", value: "confident" },
+                    { label: "Neutral", shortLabel: "Neutral", emoji: "😐", value: "neutral" },
+                    { label: "Worried", shortLabel: "Worried", emoji: "🙁", value: "worried" },
+                    { label: "Very Worried", shortLabel: "V. Worried", emoji: "😡", value: "very_worried" }
                   ].map(r => (
                     <button 
                       key={r.value} 
@@ -2057,7 +2057,7 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                       className="flex flex-col items-center justify-center p-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl transition-all gap-1 group"
                     >
                       <span className="text-lg group-hover:scale-110 transition-transform">{r.emoji}</span>
-                      <span className="text-[7px] font-black text-muted-foreground group-hover:text-foreground uppercase tracking-widest text-center whitespace-nowrap">{r.label.split(" ")[0]}</span>
+                      <span className="text-[6.5px] font-black text-muted-foreground group-hover:text-foreground uppercase tracking-widest text-center whitespace-nowrap">{r.shortLabel}</span>
                     </button>
                   ))}
                 </div>
