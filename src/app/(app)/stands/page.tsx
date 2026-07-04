@@ -6,16 +6,28 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Clock, Shield, Flame, Radio, Calendar, Activity, Mic, Plus, Bell, ArrowLeft, Zap, ChevronDown, Camera, Sparkles } from "lucide-react";
 
+/**
+ * StandsPage Component
+ * 
+ * This is the main directory page for audio/interactive "Stands" in the Stimmung platform.
+ * It contains:
+ * - A Featured Hero card for the highest-performing live stand.
+ * - A horizontally scrollable list of Live Stands using Tailwind's flex-scroll utility.
+ * - Scheduled Stands listed with notification toggles.
+ * - Creator Top Voices and My Clubs directory lists.
+ * - A Floating Action Button (FAB) styled like X's layout to trigger the "Push Agenda" pop-up.
+ */
 export default function StandsPage() {
   const router = useRouter();
   
-  // Modal State
+  // Modal State for agenda creation flow
   const [isPushAgendaOpen, setIsPushAgendaOpen] = useState(false);
   const [agendaTitle, setAgendaTitle] = useState("");
-  const [heatLevel, setHeatLevel] = useState(50);
-  const [hasCover, setHasCover] = useState(false);
-  const [isMatchSelectOpen, setIsMatchSelectOpen] = useState(false);
+  const [heatLevel, setHeatLevel] = useState(50); // Represents debate temperature (0 = ice, 100 = fire)
+  const [hasCover, setHasCover] = useState(false); // Optional visual backdrop configuration
+  const [isMatchSelectOpen, setIsMatchSelectOpen] = useState(false); // Controls search filter dropdown
   
+  // List of available matches that creators can link their Stand agenda to
   const availableMatches = [
     { team1: "MCI", team2: "ARS", logo1: "https://crests.football-data.org/65.svg", logo2: "https://crests.football-data.org/57.svg" },
     { team1: "LIV", team2: "CHE", logo1: "https://crests.football-data.org/64.svg", logo2: "https://crests.football-data.org/61.svg" },
@@ -24,6 +36,9 @@ export default function StandsPage() {
 
   const [targetMatch, setTargetMatch] = useState(availableMatches[0]);
 
+  /**
+   * Submits the new Stand agenda and redirects the creator to their moderation workspace.
+   */
   const handlePushAgenda = () => {
     router.push("/stands/moderate");
   };
@@ -303,7 +318,11 @@ export default function StandsPage() {
                 </div>
               </div>
 
-              {/* Match Selection Dropdown */}
+              {/* 
+                Match Selection Dropdown Component:
+                Allows the creator to attach their stand to a specific live or upcoming match.
+                Clicking toggles `isMatchSelectOpen` state to reveal the dropdown options list.
+              */}
               <div className="relative">
                 <div 
                   onClick={() => setIsMatchSelectOpen(!isMatchSelectOpen)}

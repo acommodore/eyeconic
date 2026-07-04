@@ -617,6 +617,12 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
                   </>
                 )}
               </div>
+              {/* 
+                Join Stand CTA Section:
+                - If the match is LIVE (including Half-Time): Spawns two distinct team-themed Stands 
+                  for supporters of the Home Team (e.g. JOIN LIV) and Away Team (e.g. JOIN MCI).
+                - Otherwise: Shows a generic "Join Stand" fallback CTA button.
+              */}
               {matchInfo?.status === 'live' ? (
                 <div className="flex flex-col gap-1.5 w-full mt-2 z-20">
                   <div className="flex justify-between text-[7px] text-muted-foreground font-black uppercase tracking-widest px-1">
@@ -944,7 +950,7 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
              className="space-y-6 px-4"
           >
              {/* Three Beautifully Themed Tribune Cards */}
-             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* 1. The Home Tribune */}
                 <div 
                    className="relative group overflow-hidden rounded-3xl border transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(200,16,46,0.15)] bg-black/40 backdrop-blur-xl"
@@ -995,36 +1001,6 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
                       <div className="mt-6 pt-4 border-t border-white/5">
                          <p className="text-[10px] text-muted-foreground font-mono truncate mb-3">💬 <span className="text-[#75fbd9] font-bold">CityZen99</span> is cooking...</p>
                          <Link href={`/stands/2`} className="w-full flex items-center justify-center gap-1.5 bg-white/10 hover:bg-[#75fbd9]/20 hover:text-[#75fbd9] px-4 py-2 rounded-xl border border-white/10 transition-all text-xs font-black uppercase tracking-widest">
-                            Enter Replay
-                         </Link>
-                      </div>
-                   </div>
-                </div>
-
-                {/* 3. The Press Box (Neutrals) */}
-                <div 
-                   className="relative group overflow-hidden rounded-3xl border border-slate-700 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(100,116,139,0.15)] bg-black/40 backdrop-blur-xl"
-                   style={{
-                     background: 'linear-gradient(to bottom right, rgba(51, 65, 85, 0.15), rgba(0,0,0,0.4))'
-                   }}
-                >
-                   <div className="p-6 flex flex-col justify-between h-full min-h-[220px]">
-                      <div>
-                         <div className="flex items-baseline gap-2">
-                            <h4 className="text-lg font-black uppercase text-foreground group-hover:text-[#75fbd9] transition-colors">The Press Box</h4>
-                            <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">for the neutrals</span>
-                         </div>
-                         
-                         {/* Metadata Badges */}
-                         <div className="flex flex-wrap gap-2 mt-4">
-                            <span className="bg-white/5 border border-white/10 rounded-full px-2.5 py-1 text-[9px] font-mono font-bold text-gray-300">👥 1.5K listening</span>
-                            <span className="bg-white/5 border border-white/10 rounded-full px-2.5 py-1 text-[9px] font-mono font-bold text-gray-300">🎙️ 3 on stage</span>
-                         </div>
-                      </div>
-
-                      <div className="mt-6 pt-4 border-t border-white/5">
-                         <p className="text-[10px] text-muted-foreground font-mono truncate mb-3">💬 <span className="text-[#75fbd9] font-bold">TacticsJournalist</span> is cooking...</p>
-                         <Link href={`/stands/3`} className="w-full flex items-center justify-center gap-1.5 bg-white/10 hover:bg-[#75fbd9]/20 hover:text-[#75fbd9] px-4 py-2 rounded-xl border border-white/10 transition-all text-xs font-black uppercase tracking-widest">
                             Enter Replay
                          </Link>
                       </div>
@@ -1546,6 +1522,9 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
             <div className="hidden md:block absolute top-0 bottom-0 left-1/2 w-0.5 bg-muted/80 -translate-x-1/2"></div>
             
             {timelineEvents.map((event: any, index: number) => {
+              // Custom Timeline Event: Half-Time
+              // When the match is at half-time, we inject a custom double-column card
+              // displaying home and away stands to give users break discussions.
               if (event.type === 'halftime') {
                 return (
                   <div key={event.id} className="relative flex items-center mb-8 pl-6 md:pl-0 md:justify-center w-full">
@@ -2164,6 +2143,27 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                     <span>{(awaySeed.votes + liveVotesOffset).toLocaleString()} VOTES</span>
                     {userVote === "stronger_away" && (
                       <span className="font-bold text-[#FF4500] uppercase">Your vote • Stronger</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Neutral Opinion */}
+                <div className="space-y-1">
+                  <div className="flex justify-between items-center text-[9px] font-mono">
+                    <span className="text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+                      ⚖️ NEUTRAL OPINION
+                    </span>
+                    <span className="font-black text-[#FFB300]">
+                      🟡 {Math.round(52 + liveOffset * 0.5)}% EVENLY MATCHED
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-white/5 border border-white/5 rounded-full overflow-hidden relative">
+                    <div className="h-full bg-[#FFB300] rounded-full transition-all duration-700" style={{ width: `${Math.round(52 + liveOffset * 0.5)}%` }} />
+                  </div>
+                  <div className="flex justify-between text-[7px] text-muted-foreground font-mono">
+                    <span>{Math.round(homeSeed.votes / 2 + liveVotesOffset).toLocaleString()} VOTES</span>
+                    {userVote === "stronger_draw" && (
+                      <span className="font-bold text-[#FFB300] uppercase">Your vote • Even Match</span>
                     )}
                   </div>
                 </div>
