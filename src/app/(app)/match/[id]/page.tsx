@@ -1864,8 +1864,6 @@ function LineupTab({ matchInfo }: { matchInfo: any }) {
       </AnimatePresence>
 
       <LineupConfidence matchInfo={matchInfo} />
-      <div className="h-4" />
-      <TacticalEdge matchInfo={matchInfo} />
     </div>
   );
 }
@@ -2136,7 +2134,7 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                     <div className="h-full bg-[#FFB300] rounded-full transition-all duration-700" style={{ width: `${Math.round(52 + liveOffset * 0.5)}%` }} />
                   </div>
                   <div className="flex justify-between text-[7px] text-muted-foreground font-mono">
-                    <span>{(homeSeed.votes / 2 + liveVotesOffset).toLocaleString()} VOTES</span>
+                    <span>{Math.round(homeSeed.votes / 2 + liveVotesOffset).toLocaleString()} VOTES</span>
                     {userVote === "stronger_draw" && (
                       <span className="font-bold text-[#FFB300] uppercase">Your vote • Even Match</span>
                     )}
@@ -2257,164 +2255,6 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                 className="text-[7.5px] font-bold text-muted-foreground/60 hover:text-foreground uppercase tracking-widest transition-colors flex items-center gap-1"
               >
                 🔄 Change Reaction
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-function TacticalEdge({ matchInfo }: { matchInfo: any }) {
-  const matchId = matchInfo?.id || "default";
-  
-  const [hasVoted, setHasVoted] = useState<boolean>(false);
-  const [userVote, setUserVote] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [liveOffset, setLiveOffset] = useState<number>(0);
-
-  useEffect(() => {
-    // Read stored vote
-    const storedVote = localStorage.getItem(`stimmung_tactical_vote_${matchId}`);
-    if (storedVote) {
-      setHasVoted(true);
-      setUserVote(storedVote);
-    }
-  }, [matchId]);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setLiveOffset(prev => prev + (Math.random() > 0.5 ? 0.2 : -0.2));
-    }, 6000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const team1Label = matchInfo?.team1?.toUpperCase() || "HOME";
-  const team2Label = matchInfo?.team2?.toUpperCase() || "AWAY";
-
-  const castVote = (verdict: string) => {
-    setIsLoading(true);
-    setTimeout(() => {
-      localStorage.setItem(`stimmung_tactical_vote_${matchId}`, verdict);
-      setUserVote(verdict);
-      setHasVoted(true);
-      setIsLoading(false);
-      toast.success(`Tactical edge submitted: ${verdict}`);
-    }, 800);
-  };
-
-  const changeVote = () => {
-    localStorage.removeItem(`stimmung_tactical_vote_${matchId}`);
-    setHasVoted(false);
-    setUserVote(null);
-  };
-  
-  // Tactical percentages
-  const drawPct = Math.round(25 + liveOffset * 0.5);
-  const t1Pct = Math.round(45 + liveOffset);
-  const t2Pct = 100 - t1Pct - drawPct;
-
-  return (
-    <div className="border border-white/5 bg-black/40 backdrop-blur-xl rounded-3xl p-4 space-y-3 relative overflow-hidden shadow-2xl">
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.01)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.01)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
-
-      {/* Header */}
-      <div className="flex items-center justify-between z-10 relative">
-        <h4 className="text-[9px] font-black tracking-widest text-gray-500 uppercase">TACTICAL ANALYSIS</h4>
-        {hasVoted && (
-          <span className="bg-[#00FF66]/10 border border-[#00FF66]/30 rounded-full px-2 py-0.5 text-[7px] font-black text-[#00FF66] tracking-widest uppercase">
-            NEUTRAL VERDICT
-          </span>
-        )}
-      </div>
-
-      <AnimatePresence mode="wait">
-        {isLoading ? (
-          <motion.div 
-            key="loading"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="flex flex-col items-center justify-center py-6 gap-2"
-          >
-            <div className="w-5 h-5 border-2 border-[#00FF66] border-t-transparent rounded-full animate-spin" />
-            <span className="text-[8px] font-mono text-[#00FF66] tracking-widest uppercase">ANALYZING TACTICS...</span>
-          </motion.div>
-        ) : !hasVoted ? (
-          <motion.div
-            key="voting"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="space-y-2.5"
-          >
-            <div>
-              <h5 className="text-[11px] font-black uppercase text-foreground tracking-wide">Who has the tactical edge?</h5>
-              <p className="text-[8px] text-muted-foreground mt-0.5">Submit your tactical verdict based on the verified lineups.</p>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              <button 
-                onClick={() => castVote("home")}
-                className="py-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl text-[8px] font-black uppercase tracking-widest transition-all"
-              >
-                [{team1Label} EDGE]
-              </button>
-              <button 
-                onClick={() => castVote("draw")}
-                className="py-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl text-[8px] font-black uppercase tracking-widest transition-all"
-              >
-                [DRAW]
-              </button>
-              <button 
-                onClick={() => castVote("away")}
-                className="py-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl text-[8px] font-black uppercase tracking-widest transition-all"
-              >
-                [{team2Label} EDGE]
-              </button>
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="results"
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            className="space-y-3"
-          >
-            <div className="grid grid-cols-3 gap-2">
-              {/* Home Edge */}
-              <div className="p-2.5 bg-white/5 border border-white/10 rounded-2xl flex flex-col items-center justify-center relative">
-                {userVote === "home" && <div className="absolute top-1 right-1.5 w-1.5 h-1.5 bg-[#00FF66] rounded-full" />}
-                <span className="text-[7.5px] font-black text-muted-foreground uppercase tracking-widest">{team1Label}</span>
-                <span className="text-base font-black text-white mt-0.5">{t1Pct}%</span>
-                <span className="text-[6.5px] font-bold text-muted-foreground/60 mt-0.5">TACTICAL EDGE</span>
-              </div>
-              {/* Draw */}
-              <div className="p-2.5 bg-white/5 border border-white/10 rounded-2xl flex flex-col items-center justify-center relative">
-                {userVote === "draw" && <div className="absolute top-1 right-1.5 w-1.5 h-1.5 bg-[#FFB300] rounded-full" />}
-                <span className="text-[7.5px] font-black text-muted-foreground uppercase tracking-widest">DRAW</span>
-                <span className="text-base font-black text-white mt-0.5">{drawPct}%</span>
-                <span className="text-[6.5px] font-bold text-muted-foreground/60 mt-0.5">EVENLY MATCHED</span>
-              </div>
-              {/* Away Edge */}
-              <div className="p-2.5 bg-white/5 border border-white/10 rounded-2xl flex flex-col items-center justify-center relative">
-                {userVote === "away" && <div className="absolute top-1 right-1.5 w-1.5 h-1.5 bg-[#FF4500] rounded-full" />}
-                <span className="text-[7.5px] font-black text-muted-foreground uppercase tracking-widest">{team2Label}</span>
-                <span className="text-base font-black text-white mt-0.5">{t2Pct}%</span>
-                <span className="text-[6.5px] font-bold text-muted-foreground/60 mt-0.5">TACTICAL EDGE</span>
-              </div>
-            </div>
-
-            <div className="flex justify-between items-center pt-1">
-              <span className="text-[7px] font-bold text-muted-foreground/50 uppercase tracking-widest">
-                VERDICT SECURED BY STIMMUNG ENGINE
-              </span>
-              <button 
-                onClick={changeVote}
-                className="text-[7px] font-bold text-muted-foreground hover:text-foreground uppercase tracking-widest transition-colors"
-              >
-                Change Verdict
               </button>
             </div>
           </motion.div>
