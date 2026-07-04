@@ -72,6 +72,7 @@ export class ApiFootballProvider implements MatchProvider {
       time: timeStr,
       league: league.name,
       status: status,
+      date: fixture.date,
     };
 
     return this.enrichEmotionalData(baseMatch);

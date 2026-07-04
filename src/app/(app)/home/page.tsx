@@ -521,28 +521,35 @@ export default function DiscoverPage() {
       .map(leagueName => ({ name: leagueName, icon: Trophy }))
   ];
 
-  const getMatchDateKey = (matchId: number, status: string): string => {
+  const getMatchDateKey = (match: any): string => {
     const today = new Date();
-    const target = new Date();
-    if (status === 'live') {
-      // today
-    } else if (status === 'upcoming') {
-      if (matchId === 4) target.setDate(today.getDate());
-      else if (matchId === 5) target.setDate(today.getDate() + 1);
-      else if (matchId === 6) target.setDate(today.getDate() + 2);
-      else if (matchId === 8) target.setDate(today.getDate() + 3);
-      else target.setDate(today.getDate() + 1);
-    } else if (status === 'finished') {
-      if (matchId === 10) target.setDate(today.getDate() - 1);
-      else if (matchId === 11) target.setDate(today.getDate() - 2);
-      else target.setDate(today.getDate() - 3);
+    let target = new Date();
+    
+    if (match.date) {
+      target = new Date(match.date);
+    } else {
+      const status = match.status;
+      const matchId = match.id;
+      if (status === 'live') {
+        // today
+      } else if (status === 'upcoming') {
+        if (matchId === 4) target.setDate(today.getDate());
+        else if (matchId === 5) target.setDate(today.getDate() + 1);
+        else if (matchId === 6) target.setDate(today.getDate() + 2);
+        else if (matchId === 8) target.setDate(today.getDate() + 3);
+        else target.setDate(today.getDate() + 1);
+      } else if (status === 'finished') {
+        if (matchId === 10) target.setDate(today.getDate() - 1);
+        else if (matchId === 11) target.setDate(today.getDate() - 2);
+        else target.setDate(today.getDate() - 3);
+      }
     }
     const dayName = target.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase();
     const dayNum = String(target.getDate()).padStart(2, '0');
     return `${dayName}-${dayNum}`;
   };
 
-  let finalMatches = allCurrentMatches.filter(m => getMatchDateKey(m.id, m.status) === activeDay);
+  let finalMatches = allCurrentMatches.filter(m => getMatchDateKey(m) === activeDay);
 
   // Apply dynamic filter
   if (sortMode === 'watchability') {

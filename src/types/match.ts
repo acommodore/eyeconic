@@ -29,6 +29,7 @@ export interface Match {
   logo1: string;
   logo2: string;
   league: string;
+  date?: string;
   
   // Custom "Eyeconic" Emotional Data
   pulseStatus?: string;
