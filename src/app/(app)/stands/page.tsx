@@ -59,7 +59,7 @@ export default function StandsPage() {
           className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-full border border-[#00F2FE]/40 hover:border-[#00F2FE] text-foreground hover:text-black hover:bg-[#00F2FE] font-black text-xs tracking-widest uppercase transition-all shadow-[0_0_15px_rgba(0,242,254,0.1)] hover:shadow-[0_0_25px_rgba(0,242,254,0.3)] shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
-          Create Stand
+          Push Agenda
         </Link>
       </div>
 
