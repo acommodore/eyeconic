@@ -409,7 +409,7 @@ export default function StandsPage() {
                 disabled={!agendaTitle.trim()}
                 className="w-full bg-[#00F2FE] disabled:bg-white/10 disabled:text-white/30 text-black font-black tracking-widest text-xs py-3.5 rounded-2xl hover:bg-white transition-all shadow-[0_0_20px_rgba(0,242,254,0.25)] uppercase mt-2"
               >
-                Launch Room
+                Push Agenda
               </button>
             </motion.div>
           </div>
