@@ -293,9 +293,10 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
 
   useEffect(() => {
     if (matchInfo?.status === 'live') {
-      const hasDismissed = localStorage.getItem(`spoiler_notif_dismissed_${matchId}`);
-      if (!hasDismissed) {
-        setShowDelayNotification(true);
+      const hasOpened = localStorage.getItem(`spoiler_opened_${matchId}`);
+      if (!hasOpened) {
+        setSpoilerOpen(true);
+        localStorage.setItem(`spoiler_opened_${matchId}`, "true");
       }
     }
   }, [matchInfo?.status, matchId]);
@@ -465,42 +466,6 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
     <div className="bg-[#020202] min-h-screen">
       {/* Top ticker removed to place under Hero Card */}
       <div className="w-full max-w-[1200px] mx-auto px-0 md:px-8 pt-0 md:pt-4 text-foreground pb-24">
-      {/* 0. SPOILER PROTECTION NOTIFICATION BAR — live matches only */}
-      {showDelayNotification && matchInfo?.status === 'live' && (
-        <div className="mx-4 md:mx-0 mb-4 bg-black border border-[#00F2FE]/30 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 shadow-[0_0_30px_rgba(0,242,254,0.05)] relative overflow-hidden z-40">
-          <div className="absolute top-0 left-0 bottom-0 w-1 bg-[#00F2FE]" />
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-[#00F2FE]/10 border border-[#00F2FE]/30 flex items-center justify-center shrink-0">
-              <Shield className="w-4 h-4 text-[#00F2FE]" />
-            </div>
-            <div>
-              <span className="text-[9px] font-mono font-black text-[#00F2FE] tracking-widest block uppercase mb-0.5">
-                [ ⚡ TV SYNC INACTIVE ]
-              </span>
-              <p className="text-[10px] md:text-xs text-muted-foreground font-medium max-w-xl">
-                Watching on a delayed TV or stream? Sync commentary with your TV delay buffer to block game spoilers.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button 
-              onClick={() => setSpoilerOpen(true)}
-              className="px-4 py-2 bg-[#FF4500] hover:bg-[#FF4500]/95 text-black font-black uppercase tracking-widest text-[9px] rounded-xl transition-all shadow-[0_0_15px_rgba(255,69,0,0.2)]"
-            >
-              [ ADJUST SYNC ]
-            </button>
-            <button 
-              onClick={() => {
-                setShowDelayNotification(false);
-                localStorage.setItem(`spoiler_notif_dismissed_${matchId}`, "true");
-              }}
-              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-white transition-colors"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
 
       <style>{`
         @keyframes scorerScroll {
@@ -598,6 +563,37 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
                 <Mic className="w-2.5 h-2.5 md:w-3 md:h-3 animate-pulse" />
                 <span className="text-[8px] md:text-[9px] font-black uppercase tracking-widest whitespace-nowrap">Join Stand</span>
               </Link>
+
+              {matchInfo?.status === 'live' && (
+                <div className="mt-2 flex flex-col items-center gap-1">
+                  <button
+                    onClick={() => {
+                      if (delayBuffer > 0) {
+                        setDelayBuffer(0);
+                        toast.success("Spoiler protection disabled.");
+                      } else {
+                        setSpoilerOpen(true);
+                      }
+                    }}
+                    className={`flex items-center justify-center gap-1 px-2 py-0.5 rounded-full border text-[7px] font-black tracking-widest uppercase transition-all cursor-pointer ${
+                      delayBuffer > 0
+                        ? "bg-[#00F2FE]/10 border-[#00F2FE]/30 text-[#00F2FE] shadow-[0_0_10px_rgba(0,242,254,0.15)]"
+                        : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10"
+                    }`}
+                  >
+                    <Shield className="w-2 h-2" />
+                    <span>{delayBuffer > 0 ? "🛡️ SYNC ON" : "🛡️ SYNC OFF"}</span>
+                  </button>
+                  {delayBuffer > 0 && (
+                    <button
+                      onClick={() => setSpoilerOpen(true)}
+                      className="text-[7px] font-mono text-[#00F2FE]/70 hover:underline uppercase tracking-wider"
+                    >
+                      Adjust ({delayBuffer}s)
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* TEAM 2 */}
