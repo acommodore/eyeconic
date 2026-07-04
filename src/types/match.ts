@@ -60,4 +60,8 @@ export interface Match {
       substitutes: { name: string; number?: number }[];
     };
   };
+  team1Id?: number;
+  team2Id?: number;
+  stats?: { label: string; team1: number | string; team2: number | string; type: 'percent' | 'number' }[];
+  h2h?: { date: string; homeTeam: string; awayTeam: string; score: string }[];
 }

@@ -73,6 +73,8 @@ export class ApiFootballProvider implements MatchProvider {
       league: league.name,
       status: status,
       date: fixture.date,
+      team1Id: teams.home.id,
+      team2Id: teams.away.id,
     };
 
     return this.enrichEmotionalData(baseMatch);
@@ -198,6 +200,80 @@ export class ApiFootballProvider implements MatchProvider {
     };
   }
 
+  async getMatchStats(id: string | number): Promise<any[]> {
+    const data = await this.fetchFromApi(`fixtures/statistics?fixture=${id}`);
+    const statsData = data.response || [];
+    if (statsData.length < 2) return [];
+
+    const homeStats = statsData[0].statistics || [];
+    const awayStats = statsData[1].statistics || [];
+
+    const statsMap: Record<string, { home: any; away: any }> = {};
+
+    homeStats.forEach((s: any) => {
+      statsMap[s.type] = { home: s.value, away: null };
+    });
+
+    awayStats.forEach((s: any) => {
+      if (statsMap[s.type]) {
+        statsMap[s.type].away = s.value;
+      } else {
+        statsMap[s.type] = { home: null, away: s.value };
+      }
+    });
+
+    const parsedStats: any[] = [];
+
+    const mapStat = (apiType: string, label: string, type: 'percent' | 'number') => {
+      const entry = statsMap[apiType];
+      if (!entry) return;
+
+      const parseVal = (val: any) => {
+        if (val === null || val === undefined) return 0;
+        if (typeof val === 'string') {
+          return parseInt(val.replace('%', ''), 10) || 0;
+        }
+        return val;
+      };
+
+      parsedStats.push({
+        label,
+        team1: parseVal(entry.home),
+        team2: parseVal(entry.away),
+        type,
+      });
+    };
+
+    mapStat("Ball Possession", "Possession", "percent");
+    mapStat("Total Shots", "Shots", "number");
+    mapStat("Shots on Target", "Shots on Target", "number");
+    mapStat("Total passes", "Passes", "number");
+    mapStat("Passes %", "Pass Accuracy", "percent");
+    mapStat("Fouls", "Fouls", "number");
+    mapStat("Corner Kicks", "Corners", "number");
+
+    return parsedStats;
+  }
+
+  async getMatchH2H(team1Id: number, team2Id: number): Promise<any[]> {
+    const data = await this.fetchFromApi(`fixtures/headtohead?h2h=${team1Id}-${team2Id}&last=5`);
+    const fixtures = data.response || [];
+
+    return fixtures.map((f: any) => {
+      const date = new Date(f.fixture.date).toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+      return {
+        date,
+        homeTeam: f.teams.home.name,
+        awayTeam: f.teams.away.name,
+        score: `${f.goals.home ?? 0} - ${f.goals.away ?? 0}`,
+      };
+    });
+  }
+
   async getMatchById(id: string | number): Promise<Match | undefined> {
     const data = await this.fetchFromApi(`fixtures?id=${id}`);
     const fixtures = data.response || [];
@@ -211,6 +287,18 @@ export class ApiFootballProvider implements MatchProvider {
     const lineups = await this.getMatchLineups(id);
     if (lineups) {
       match.lineups = lineups;
+    }
+    // Inject statistics automatically
+    const stats = await this.getMatchStats(id);
+    if (stats && stats.length > 0) {
+      match.stats = stats;
+    }
+    // Inject H2H automatically
+    if (match.team1Id && match.team2Id) {
+      const h2h = await this.getMatchH2H(match.team1Id, match.team2Id);
+      if (h2h && h2h.length > 0) {
+        match.h2h = h2h;
+      }
     }
     return match;
   }

@@ -352,6 +352,49 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
       }))
     : subsLIV;
 
+  const getScorersForTeam = (teamName: string) => {
+    if (!timelineEvents || !Array.isArray(timelineEvents)) return [];
+    const goals = timelineEvents.filter((e: any) => {
+      const isGoal = e.type?.toLowerCase() === 'goal' || e.icon === '⚽';
+      const matchTeam = e.team?.toLowerCase() === teamName?.toLowerCase() || 
+                        e.team1?.toLowerCase() === teamName?.toLowerCase() ||
+                        e.detail?.toLowerCase().includes(teamName?.toLowerCase());
+      return isGoal && matchTeam;
+    });
+
+    const parsedGoals = goals.map((e: any) => ({
+      player: e.player || e.title?.split(' ')[0] || "Goal",
+      time: e.time || e.minute || "90'",
+    }));
+
+    // If API returned no scorers but match has goals, fall back to mock data
+    if (parsedGoals.length === 0 && matchInfo?.status !== 'upcoming') {
+      if (teamName.toLowerCase().includes('liverpool') || teamName.toLowerCase().includes('liv')) {
+        return [
+          { player: "Salah", time: "12'" },
+          { player: "Nunez", time: "54'" }
+        ];
+      }
+      if (teamName.toLowerCase().includes('manchester city') || teamName.toLowerCase().includes('mci')) {
+        return [
+          { player: "Haaland", time: "33'" },
+          { player: "Foden", time: "89'" }
+        ];
+      }
+    }
+    return parsedGoals;
+  };
+
+  const homeScorers = getScorersForTeam(matchInfo?.team1 || "Liverpool");
+  const awayScorers = getScorersForTeam(matchInfo?.team2 || "Man City");
+
+  const activeStats = matchInfo?.stats || matchStats.map(s => ({
+    label: s.label,
+    team1: s.liv,
+    team2: s.mci,
+    type: s.type
+  }));
+
   const [votes, setVotes] = useState({ chaos: 64, tactical: 22, tension: 14 });
   const [hasVotedVibe, setHasVotedVibe] = useState(false);
   const [mvpWatchPlayer, setMvpWatchPlayer] = useState('De Bruyne');
@@ -534,21 +577,14 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
               <h2 className="text-sm md:text-xl font-black tracking-wider uppercase text-center mb-0.5 md:mb-1">{matchInfo?.team1 || "Home"}</h2>
               
               {/* Goal Scorers */}
-              {matchInfo?.status !== 'upcoming' && (
+              {matchInfo?.status !== 'upcoming' && homeScorers.length > 0 && (
                 <div className="absolute top-[100%] left-0 right-0 h-10 md:h-12 overflow-hidden mt-1" style={{ maskImage: 'linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)' }}>
                   <div className="flex flex-col items-center gap-0.5 md:gap-1 text-[9px] md:text-[10px] font-bold text-muted-foreground animate-scorer-scroll">
-                    <div className="flex items-center justify-center gap-1 md:gap-1.5 h-3 md:h-4 shrink-0">
-                      <span className="text-[#75fbd9] text-[8px] md:text-[10px]">⚽</span> Salah 12'
-                    </div>
-                    <div className="flex items-center justify-center gap-1 md:gap-1.5 h-3 md:h-4 shrink-0">
-                      <span className="text-[#75fbd9] text-[8px] md:text-[10px]">⚽</span> Nunez 54'
-                    </div>
-                    <div className="flex items-center justify-center gap-1 md:gap-1.5 h-3 md:h-4 shrink-0">
-                      <span className="text-[#75fbd9] text-[8px] md:text-[10px]">⚽</span> Salah 12'
-                    </div>
-                    <div className="flex items-center justify-center gap-1 md:gap-1.5 h-3 md:h-4 shrink-0">
-                      <span className="text-[#75fbd9] text-[8px] md:text-[10px]">⚽</span> Nunez 54'
-                    </div>
+                    {homeScorers.map((s: any, idx: number) => (
+                      <div key={idx} className="flex items-center justify-center gap-1 md:gap-1.5 h-3 md:h-4 shrink-0">
+                        <span className="text-[#75fbd9] text-[8px] md:text-[10px]">⚽</span> {s.player} {s.time}
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -620,21 +656,14 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
               <h2 className="text-sm md:text-xl font-black tracking-wider uppercase text-center mb-0.5 md:mb-1">{matchInfo?.team2 || "Away"}</h2>
               
               {/* Goal Scorers */}
-              {matchInfo?.status !== 'upcoming' && (
+              {matchInfo?.status !== 'upcoming' && awayScorers.length > 0 && (
                 <div className="absolute top-[100%] left-0 right-0 h-10 md:h-12 overflow-hidden mt-1" style={{ maskImage: 'linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)' }}>
                   <div className="flex flex-col items-center gap-0.5 md:gap-1 text-[9px] md:text-[10px] font-bold text-muted-foreground animate-scorer-scroll">
-                    <div className="flex items-center justify-center gap-1 md:gap-1.5 h-3 md:h-4 shrink-0">
-                      <span className="text-[#75fbd9] text-[8px] md:text-[10px]">⚽</span> Haaland 33'
-                    </div>
-                    <div className="flex items-center justify-center gap-1 md:gap-1.5 h-3 md:h-4 shrink-0">
-                      <span className="text-[#75fbd9] text-[8px] md:text-[10px]">⚽</span> Foden 89'
-                    </div>
-                    <div className="flex items-center justify-center gap-1 md:gap-1.5 h-3 md:h-4 shrink-0">
-                      <span className="text-[#75fbd9] text-[8px] md:text-[10px]">⚽</span> Haaland 33'
-                    </div>
-                    <div className="flex items-center justify-center gap-1 md:gap-1.5 h-3 md:h-4 shrink-0">
-                      <span className="text-[#75fbd9] text-[8px] md:text-[10px]">⚽</span> Foden 89'
-                    </div>
+                    {awayScorers.map((s: any, idx: number) => (
+                      <div key={idx} className="flex items-center justify-center gap-1 md:gap-1.5 h-3 md:h-4 shrink-0">
+                        <span className="text-[#75fbd9] text-[8px] md:text-[10px]">⚽</span> {s.player} {s.time}
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -1554,20 +1583,22 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
             </div>
             
             <div className="space-y-10">
-              {matchStats.map((stat, idx) => {
-                const total = stat.liv + stat.mci;
-                const livPercent = (stat.liv / total) * 100;
-                const mciPercent = (stat.mci / total) * 100;
+              {activeStats.map((stat: any, idx: number) => {
+                const homeVal = Number(stat.team1);
+                const awayVal = Number(stat.team2);
+                const total = homeVal + awayVal || 1;
+                const livPercent = (homeVal / total) * 100;
+                const mciPercent = (awayVal / total) * 100;
                 
                 return (
                   <div key={idx} className="flex flex-col group/stat">
                     <div className="flex justify-between items-end mb-3">
                       <span className="text-xl md:text-2xl font-black text-foreground drop-shadow-md">
-                        {stat.liv}{stat.type === 'percent' ? <span className="text-sm text-muted-foreground">%</span> : ''}
+                        {stat.team1}{stat.type === 'percent' ? <span className="text-sm text-muted-foreground">%</span> : ''}
                       </span>
                       <span className="text-muted-foreground uppercase tracking-widest text-[10px] md:text-xs font-bold group-hover/stat:text-foreground transition-colors">{stat.label}</span>
                       <span className="text-xl md:text-2xl font-black text-foreground drop-shadow-md">
-                        {stat.mci}{stat.type === 'percent' ? <span className="text-sm text-muted-foreground">%</span> : ''}
+                        {stat.team2}{stat.type === 'percent' ? <span className="text-sm text-muted-foreground">%</span> : ''}
                       </span>
                     </div>
                     <div className="flex w-full h-3 md:h-4 rounded-full overflow-hidden bg-black/50 border border-border gap-1.5 shadow-inner">
@@ -2039,6 +2070,52 @@ function SeasonContextTab({ matchInfo }: { matchInfo: any }) {
 }
 
 function H2HTab({ matchInfo }: { matchInfo: any }) {
+  const team1Name = matchInfo?.team1 || "LIVERPOOL";
+  const team2Name = matchInfo?.team2 || "MAN CITY";
+
+  // Calculate stats dynamically if H2H exists
+  let team1Wins = 1;
+  let team2Wins = 3;
+  let draws = 1;
+
+  if (matchInfo?.h2h && matchInfo.h2h.length > 0) {
+    team1Wins = 0;
+    team2Wins = 0;
+    draws = 0;
+
+    matchInfo.h2h.forEach((m: any) => {
+      const parts = m.score.split('-').map((s: string) => parseInt(s.trim(), 10));
+      if (parts.length === 2) {
+        const homeScore = parts[0];
+        const awayScore = parts[1];
+        if (homeScore === awayScore) {
+          draws++;
+        } else {
+          // Identify which team won
+          const winnerName = homeScore > awayScore ? m.homeTeam : m.awayTeam;
+          if (winnerName.toLowerCase().includes(team1Name.toLowerCase())) {
+            team1Wins++;
+          } else {
+            team2Wins++;
+          }
+        }
+      }
+    });
+  }
+
+  const meetings = matchInfo?.h2h?.map((m: any) => ({
+    d: m.date,
+    h: m.homeTeam,
+    s: m.score,
+    a: m.awayTeam
+  })) || [
+    { d: "Dec '23", h: "Man City", s: "1 - 1", a: "Liverpool" },
+    { d: "Nov '23", h: "Liverpool", s: "1 - 1", a: "Man City" },
+    { d: "Apr '23", h: "Man City", s: "4 - 1", a: "Liverpool" },
+    { d: "Oct '22", h: "Liverpool", s: "1 - 0", a: "Man City" },
+    { d: "Apr '22", h: "Man City", s: "2 - 1", a: "Liverpool" },
+  ];
+
   return (
     <div className="w-full h-full flex flex-col">
       <div className="bg-card text-card-foreground rounded-2xl p-6 border border-border">
@@ -2046,33 +2123,31 @@ function H2HTab({ matchInfo }: { matchInfo: any }) {
         
         <div className="flex items-center justify-between mb-8">
             <div className="flex flex-col items-center">
-               <div className="w-12 h-12 rounded-full bg-[#4FC3F7] mb-2" />
-               <span className="text-[10px] font-bold">{matchInfo?.team2?.toUpperCase() || "MAN CITY"}</span>
+               <div className="w-12 h-12 rounded-full mb-2 overflow-hidden flex items-center justify-center border border-border bg-black/40">
+                 {matchInfo?.logo2 ? <img src={matchInfo.logo2} className="w-8 h-8 object-contain" /> : <div className="w-8 h-8 bg-blue-500 rounded-full" />}
+               </div>
+               <span className="text-[10px] font-bold">{team2Name.toUpperCase()}</span>
             </div>
             <div className="flex gap-6 text-center">
-               <div><div className="text-2xl font-black text-[#75fbd9]">3</div><div className="text-[8px] text-[#75fbd9] tracking-widest">WINS</div></div>
-               <div><div className="text-2xl font-black text-foreground">1</div><div className="text-[8px] text-muted-foreground tracking-widest">DRAW</div></div>
-               <div><div className="text-2xl font-black text-[#D32F2F]">1</div><div className="text-[8px] text-[#D32F2F] tracking-widest">WIN</div></div>
+               <div><div className="text-2xl font-black text-[#75fbd9]">{team2Wins}</div><div className="text-[8px] text-[#75fbd9] tracking-widest">WINS</div></div>
+               <div><div className="text-2xl font-black text-foreground">{draws}</div><div className="text-[8px] text-muted-foreground tracking-widest">DRAWS</div></div>
+               <div><div className="text-2xl font-black text-[#D32F2F]">{team1Wins}</div><div className="text-[8px] text-[#D32F2F] tracking-widest">WINS</div></div>
             </div>
             <div className="flex flex-col items-center">
-               <div className="w-12 h-12 rounded-full bg-[#D32F2F] mb-2" />
-               <span className="text-[10px] font-bold">{matchInfo?.team1?.toUpperCase() || "LIVERPOOL"}</span>
+               <div className="w-12 h-12 rounded-full mb-2 overflow-hidden flex items-center justify-center border border-border bg-black/40">
+                 {matchInfo?.logo1 ? <img src={matchInfo.logo1} className="w-8 h-8 object-contain" /> : <div className="w-8 h-8 bg-red-500 rounded-full" />}
+               </div>
+               <span className="text-[10px] font-bold">{team1Name.toUpperCase()}</span>
             </div>
         </div>
 
         <div className="space-y-2">
-           {[
-             { d: "Dec '23", h: "Man City", s: "1 - 1", a: "Liverpool" },
-             { d: "Nov '23", h: "Liverpool", s: "1 - 1", a: "Man City" },
-             { d: "Apr '23", h: "Man City", s: "4 - 1", a: "Liverpool" },
-             { d: "Oct '22", h: "Liverpool", s: "1 - 0", a: "Man City" },
-             { d: "Apr '22", h: "Man City", s: "2 - 1", a: "Liverpool" },
-           ].map((m, i) => (
+           {meetings.map((m: any, i: number) => (
              <div key={i} className="flex items-center justify-between text-xs border-b border-border pb-2 last:border-0">
-               <span className="text-gray-500 w-12">{m.d}</span>
-               <span className="flex-1 text-right text-gray-300">{m.h}</span>
+               <span className="text-gray-500 w-24 text-[10px]">{m.d}</span>
+               <span className="flex-1 text-right text-gray-300 truncate pr-2">{m.h}</span>
                <span className="font-black px-4">{m.s}</span>
-               <span className="flex-1 text-left text-gray-300">{m.a}</span>
+               <span className="flex-1 text-left text-gray-300 truncate pl-2">{m.a}</span>
              </div>
            ))}
         </div>
