@@ -170,6 +170,7 @@ const defaultTimelineEvents = [
   { id: 1, time: "2'", team: "LIV", type: "goal", player: "Mohamed Salah", detail: "Right footed shot from the center of the box to the bottom right corner. Assisted by Trent Alexander-Arnold." },
   { id: 2, time: "18'", team: "MCI", type: "yellow", player: "Rodri", detail: "Foul on Alexis Mac Allister." },
   { id: 3, time: "35'", team: "LIV", type: "yellow", player: "Wataru Endo", detail: "Foul on Kevin De Bruyne." },
+  { id: 8, time: "HT", team: "NEUTRAL", type: "halftime", player: "Half Time", detail: "The referee blows for half-time. Stimmung has spawned exclusive home & away stands for the break!" },
   { id: 4, time: "45+2'", team: "MCI", type: "sub", playerIn: "Jeremy Doku", playerOut: "Jack Grealish", detail: "Tactical substitution." },
   { id: 5, time: "60'", team: "LIV", type: "sub", playerIn: "Darwin Nunez", playerOut: "Diogo Jota", detail: "Tactical substitution." },
   { id: 6, time: "78'", team: "LIV", type: "goal", player: "Ibrahima Konate", detail: "Header from very close range to the bottom left corner. Assisted by Andy Robertson following a corner." },
@@ -206,6 +207,11 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
   const matchId = unwrappedParams.id;
   
   const [matchInfo, setMatchInfo] = useState<Match | null>(null);
+  
+  const team1Name = matchInfo?.team1 || "Home";
+  const team2Name = matchInfo?.team2 || "Away";
+  const team1Short = (matchInfo as any)?.team1Short || team1Name.substring(0, 3).toUpperCase();
+  const team2Short = (matchInfo as any)?.team2Short || team2Name.substring(0, 3).toUpperCase();
   
   const [pulseEvents, setPulseEvents] = useState<any[]>([]);
   const [isSeasonContextOpen, setIsSeasonContextOpen] = useState(false);
@@ -611,10 +617,33 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
                   </>
                 )}
               </div>
-              <Link href={`/stands/1`} className="mt-2 md:mt-3 flex items-center justify-center gap-1.5 bg-[#75fbd9]/10 hover:bg-[#75fbd9]/20 text-[#75fbd9] px-3 py-1.5 rounded-2xl border border-[#75fbd9]/30 transition-all shadow-[0_0_15px_rgba(117,251,217,0.2)] hover:shadow-[0_0_20px_rgba(117,251,217,0.4)] hover:scale-105 group backdrop-blur-md">
-                <Mic className="w-2.5 h-2.5 md:w-3 md:h-3 animate-pulse" />
-                <span className="text-[8px] md:text-[9px] font-black uppercase tracking-widest whitespace-nowrap">Join Stand</span>
-              </Link>
+              {matchInfo?.status === 'live' ? (
+                <div className="flex flex-col gap-1.5 w-full mt-2 z-20">
+                  <div className="flex justify-between text-[7px] text-muted-foreground font-black uppercase tracking-widest px-1">
+                    <span>← {team1Short} STAND</span>
+                    <span>{team2Short} STAND →</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 w-full">
+                    <Link 
+                      href={`/stands/1`} 
+                      className="flex items-center justify-center gap-1 bg-[#75fbd9]/10 hover:bg-[#75fbd9]/25 text-[#75fbd9] border border-[#75fbd9]/30 rounded-xl py-2 text-[8px] font-black uppercase tracking-widest transition-all shadow-[0_0_15px_rgba(117,251,217,0.1)] hover:scale-[1.03] active:scale-95 text-center"
+                    >
+                      ← JOIN {team1Short}
+                    </Link>
+                    <Link 
+                      href={`/stands/2`} 
+                      className="flex items-center justify-center gap-1 bg-[#FF4500]/10 hover:bg-[#FF4500]/25 text-[#FF4500] border border-[#FF4500]/30 rounded-xl py-2 text-[8px] font-black uppercase tracking-widest transition-all shadow-[0_0_15px_rgba(255,69,0,0.1)] hover:scale-[1.03] active:scale-95 text-center"
+                    >
+                      JOIN {team2Short} →
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <Link href={`/stands/1`} className="mt-2 md:mt-3 flex items-center justify-center gap-1.5 bg-[#75fbd9]/10 hover:bg-[#75fbd9]/20 text-[#75fbd9] px-3 py-1.5 rounded-2xl border border-[#75fbd9]/30 transition-all shadow-[0_0_15px_rgba(117,251,217,0.2)] hover:shadow-[0_0_20px_rgba(117,251,217,0.4)] hover:scale-105 group backdrop-blur-md">
+                  <Mic className="w-2.5 h-2.5 md:w-3 md:h-3 animate-pulse" />
+                  <span className="text-[8px] md:text-[9px] font-black uppercase tracking-widest whitespace-nowrap">Join Stand</span>
+                </Link>
+              )}
 
               {matchInfo?.status === 'live' && (
                 <div className="mt-2 flex flex-col items-center gap-1">
@@ -914,12 +943,6 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
              exit={{ opacity: 0, y: -15 }}
              className="space-y-6 px-4"
           >
-             {/* Header */}
-             <div className="flex items-center gap-2 mb-4">
-                <Mic className="w-5 h-5 text-[#75fbd9]" />
-                <h3 className="text-sm font-black tracking-widest text-[#75fbd9] uppercase">From the Stands</h3>
-             </div>
-
              {/* Three Beautifully Themed Tribune Cards */}
              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* 1. The Home Tribune */}
@@ -1523,6 +1546,38 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
             <div className="hidden md:block absolute top-0 bottom-0 left-1/2 w-0.5 bg-muted/80 -translate-x-1/2"></div>
             
             {timelineEvents.map((event: any, index: number) => {
+              if (event.type === 'halftime') {
+                return (
+                  <div key={event.id} className="relative flex items-center mb-8 pl-6 md:pl-0 md:justify-center w-full">
+                    {/* Timeline Dot */}
+                    <div className="absolute left-[-5px] md:left-1/2 md:-translate-x-1/2 w-3.5 h-3.5 rounded-full bg-[#020202] border-2 border-[#FFB300] z-10 animate-pulse"></div>
+                    
+                    {/* Content Box */}
+                    <div className="md:w-3/4 w-full md:px-12 text-left">
+                      <div className="bg-card text-card-foreground border border-[#FFB300]/30 p-5 rounded-2xl hover:bg-muted/80 transition-all relative group shadow-[0_0_20px_rgba(255,179,0,0.1)]">
+                        <div className="absolute top-4 right-4 text-xl">⏳</div>
+                        
+                        <div className="text-[#FFB300] font-black text-xs tracking-widest mb-1">{event.time}</div>
+                        <div className="text-lg font-black text-foreground mb-1 uppercase tracking-wider">
+                          Half Time Stands Active
+                        </div>
+                        <div className="text-xs text-muted-foreground font-medium leading-relaxed mb-4">{event.detail}</div>
+                        
+                        {/* Two Stand options to choose */}
+                        <div className="grid grid-cols-2 gap-3">
+                          <Link href={`/stands/1`} className="flex items-center justify-center gap-1.5 bg-[#75fbd9]/10 hover:bg-[#75fbd9]/25 text-[#75fbd9] border border-[#75fbd9]/30 rounded-xl py-2 text-[9px] font-black uppercase tracking-widest transition-all text-center">
+                            ← Join {team1Short} Stand
+                          </Link>
+                          <Link href={`/stands/2`} className="flex items-center justify-center gap-1.5 bg-[#FF4500]/10 hover:bg-[#FF4500]/25 text-[#FF4500] border border-[#FF4500]/30 rounded-xl py-2 text-[9px] font-black uppercase tracking-widest transition-all text-center">
+                            Join {team2Short} Stand →
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
               const isTeam1 = event.team === matchInfo?.team1 || event.team === 'LIV';
               return (
                 <div key={event.id} className={`relative flex items-center mb-8 ${isTeam1 ? 'md:flex-row-reverse' : 'md:flex-row'} pl-6 md:pl-0`}>
@@ -2012,20 +2067,13 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                   <h5 className="text-[11px] font-black uppercase text-foreground tracking-wide">Which lineup do you think is stronger?</h5>
                   <p className="text-[8px] text-muted-foreground mt-0.5">Your vote will join other neutral analysts.</p>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <button 
                     onClick={() => castVote("stronger_home")}
                     className="flex flex-col items-center justify-center p-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl transition-all gap-1.5 group"
                   >
                     <img src={matchInfo?.logo1} className="w-5 h-5 object-contain group-hover:scale-110 transition-transform" />
                     <span className="text-[7.5px] font-black uppercase text-muted-foreground group-hover:text-foreground tracking-widest text-center whitespace-nowrap overflow-hidden text-ellipsis w-full">{team1Short}</span>
-                  </button>
-                  <button 
-                    onClick={() => castVote("stronger_draw")}
-                    className="flex flex-col items-center justify-center p-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl transition-all gap-1.5 group"
-                  >
-                    <span className="text-sm group-hover:scale-110 transition-transform">⚖️</span>
-                    <span className="text-[7.5px] font-black uppercase text-muted-foreground group-hover:text-foreground tracking-widest text-center whitespace-nowrap">EVEN MATCH</span>
                   </button>
                   <button 
                     onClick={() => castVote("stronger_away")}
@@ -2116,27 +2164,6 @@ function LineupConfidence({ matchInfo }: { matchInfo: any }) {
                     <span>{(awaySeed.votes + liveVotesOffset).toLocaleString()} VOTES</span>
                     {userVote === "stronger_away" && (
                       <span className="font-bold text-[#FF4500] uppercase">Your vote • Stronger</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Neutral Opinion */}
-                <div className="space-y-1">
-                  <div className="flex justify-between items-center text-[9px] font-mono">
-                    <span className="text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                      ⚖️ NEUTRAL OPINION
-                    </span>
-                    <span className="font-black text-[#FFB300]">
-                      🟡 {Math.round(52 + liveOffset * 0.5)}% EVENLY MATCHED
-                    </span>
-                  </div>
-                  <div className="w-full h-1.5 bg-white/5 border border-white/5 rounded-full overflow-hidden relative">
-                    <div className="h-full bg-[#FFB300] rounded-full transition-all duration-700" style={{ width: `${Math.round(52 + liveOffset * 0.5)}%` }} />
-                  </div>
-                  <div className="flex justify-between text-[7px] text-muted-foreground font-mono">
-                    <span>{Math.round(homeSeed.votes / 2 + liveVotesOffset).toLocaleString()} VOTES</span>
-                    {userVote === "stronger_draw" && (
-                      <span className="font-bold text-[#FFB300] uppercase">Your vote • Even Match</span>
                     )}
                   </div>
                 </div>

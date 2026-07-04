@@ -570,7 +570,7 @@ export default function DiscoverPage() {
 
   const carouselMatches: any[] = [];
   const topLive = allCurrentMatches.find(m => m.status === 'live');
-  if (topLive) carouselMatches.push({ ...topLive, typeLabel: 'LIVE MATCH' });
+  if (topLive) carouselMatches.push({ ...topLive, typeLabel: 'MATCH OF THE MOMENT' });
   const topUpcoming = allCurrentMatches.find(m => m.status === 'upcoming');
   if (topUpcoming) carouselMatches.push({ ...topUpcoming, typeLabel: 'UPCOMING CLASH' });
   const topFinished = allCurrentMatches.find(m => m.status === 'finished');
