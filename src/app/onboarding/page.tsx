@@ -71,6 +71,9 @@ export default function OnboardingPage() {
 
   const finishOnboarding = () => {
     setIsFinishing(true);
+    if (favorite) {
+      localStorage.setItem("user_favorite_team_id", favorite);
+    }
     setTimeout(() => {
       router.push("/home");
     }, 2500);

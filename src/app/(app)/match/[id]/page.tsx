@@ -1863,229 +1863,576 @@ function LineupTab({ matchInfo }: { matchInfo: any }) {
         )}
       </AnimatePresence>
 
-      <LiveVibeAndTactics matchInfo={matchInfo} />
+      <LineupConfidence matchInfo={matchInfo} />
+      <div className="h-4" />
+      <TacticalEdge matchInfo={matchInfo} />
     </div>
   );
 }
 
-function LiveVibeAndTactics({ matchInfo }: { matchInfo: any }) {
-  const [hasVotedAs, setHasVotedAs] = useState<'fan' | 'neutral' | null>(null);
-  const [neutralVerdict, setNeutralVerdict] = useState<string | null>(null);
-  const [showPoll, setShowPoll] = useState(false);
-  const [isPollSubmitting, setIsPollSubmitting] = useState(false);
-  const [fanVote, setFanVote] = useState<'worried' | 'confident' | null>(null);
-  const [waveOffset, setWaveOffset] = useState(0);
-
+function LineupConfidence({ matchInfo }: { matchInfo: any }) {
+  const matchId = matchInfo?.id || "default";
+  
+  // States
+  const [favoriteTeamId, setFavoriteTeamId] = useState<string | null>(null);
+  const [hasVoted, setHasVoted] = useState<boolean>(false);
+  const [userVote, setUserVote] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [liveOffset, setLiveOffset] = useState<number>(0);
+  const [liveVotesOffset, setLiveVotesOffset] = useState<number>(0);
+  
+  // Real-time sentiment fluctuation
   useEffect(() => {
     const interval = setInterval(() => {
-      setWaveOffset(prev => prev + 0.05);
-    }, 100);
+      setLiveOffset(prev => prev + (Math.random() > 0.5 ? 0.3 : -0.3));
+      setLiveVotesOffset(prev => prev + Math.floor(Math.random() * 3));
+    }, 5000);
     return () => clearInterval(interval);
   }, []);
 
-  const generateTrustPath1 = () => {
-    const points = [];
-    for (let i = 0; i <= 90; i++) {
-      const x = (i / 90) * 100;
-      let baseVal = 70;
-      
-      // controversial tactical change/substitution sharp-drop emulation
-      if (i >= 50 && i <= 65) {
-        const t = (i - 50) / 15;
-        baseVal = 70 - t * 40;
-      } else if (i > 65) {
-        baseVal = 30 + Math.sin((i - 65) * 0.2 + waveOffset) * 5;
-      } else {
-        baseVal = 70 + Math.sin(i * 0.15 + waveOffset) * 4;
-      }
-      
-      if (fanVote === 'confident') baseVal += 10;
-      if (fanVote === 'worried') baseVal -= 15;
+  // Fetch favorite team ID on mount
+  useEffect(() => {
+    const fav = localStorage.getItem("user_favorite_team_id");
+    setFavoriteTeamId(fav);
 
-      const y = 100 - Math.min(Math.max(baseVal, 5), 95);
-      points.push(`${x}% ${y}%`);
+    // Read stored vote if any
+    const storedVote = localStorage.getItem(`stimmung_lineup_vote_${matchId}`);
+    if (storedVote) {
+      setHasVoted(true);
+      setUserVote(storedVote);
     }
-    return `M 0% 100% L ${points.join(' L ')} L 100% 100% Z`;
-  };
+  }, [matchId]);
 
-  const generateTrustPath2 = () => {
-    const points = [];
-    for (let i = 0; i <= 90; i++) {
-      const x = (i / 90) * 100;
-      let baseVal = 45;
-      
-      if (i >= 50 && i <= 65) {
-        const t = (i - 50) / 15;
-        baseVal = 45 + t * 20;
-      } else if (i > 65) {
-        baseVal = 65 + Math.sin((i - 65) * 0.1 - waveOffset * 0.5) * 3;
-      } else {
-        baseVal = 45 + Math.cos(i * 0.1 - waveOffset * 0.5) * 3;
-      }
-
-      const y = 100 - Math.min(Math.max(baseVal, 5), 95);
-      points.push(`${x}% ${y}%`);
+  // Determine user relationship: 'home' | 'away' | 'neutral'
+  const team1Name = matchInfo?.team1 || "Home";
+  const team2Name = matchInfo?.team2 || "Away";
+  const team1Short = matchInfo?.team1Short || team1Name.substring(0, 3).toUpperCase();
+  const team2Short = matchInfo?.team2Short || team2Name.substring(0, 3).toUpperCase();
+  
+  let userRole: 'home' | 'away' | 'neutral' = 'neutral';
+  if (favoriteTeamId) {
+    const favLower = favoriteTeamId.toLowerCase();
+    const t1Lower = team1Name.toLowerCase();
+    const t2Lower = team2Name.toLowerCase();
+    if (t1Lower.includes(favLower) || favLower.includes(t1Lower) || team1Short.toLowerCase() === favLower) {
+      userRole = 'home';
+    } else if (t2Lower.includes(favLower) || favLower.includes(t2Lower) || team2Short.toLowerCase() === favLower) {
+      userRole = 'away';
     }
-    return `M 0% 100% L ${points.join(' L ')} L 100% 100% Z`;
-  };
+  }
 
-  const team1Label = matchInfo?.team1?.toUpperCase() || "LIV";
-  const team2Label = matchInfo?.team2?.toUpperCase() || "MCI";
+  // Pre-configured seeds
+  const homeSeed = getTeamSeedSentiment(team1Name);
+  const awaySeed = getTeamSeedSentiment(team2Name);
 
-  const handleGraphClick = () => {
-    if (!hasVotedAs) {
-      setShowPoll(true);
-    } else if (hasVotedAs === 'neutral') {
-      setShowPoll(true);
-    } else {
-      const nextVote = fanVote === 'confident' ? 'worried' : 'confident';
-      setFanVote(nextVote);
-      toast.success(`Registered emotional state: ${nextVote.toUpperCase()}`);
-    }
-  };
-
-  const submitNeutralVote = (verdict: string) => {
-    setIsPollSubmitting(true);
+  // Cast vote
+  const castVote = (value: string) => {
+    setIsLoading(true);
     setTimeout(() => {
-      setNeutralVerdict(verdict);
-      setHasVotedAs('neutral');
-      setShowPoll(false);
-      setIsPollSubmitting(false);
-      toast.success(`Tactical edge submitted: ${verdict}`);
-    }, 1500);
+      localStorage.setItem(`stimmung_lineup_vote_${matchId}`, value);
+      setUserVote(value);
+      setHasVoted(true);
+      setIsLoading(false);
+      toast.success("Reaction submitted to Stimmung Sentiment engine!");
+    }, 800);
+  };
+
+  const changeVote = () => {
+    localStorage.removeItem(`stimmung_lineup_vote_${matchId}`);
+    setHasVoted(false);
+    setUserVote(null);
+  };
+
+  // UI mapping for user vote badge
+  const getVoteBadge = (voteVal: string) => {
+    switch (voteVal) {
+      case "very_confident":
+        return { text: "Very Confident", emoji: "🤩", color: "text-[#00FF66] border-[#00FF66]/30 bg-[#00FF66]/10" };
+      case "confident":
+        return { text: "Confident", emoji: "🙂", color: "text-[#00FF66] border-[#00FF66]/30 bg-[#00FF66]/10" };
+      case "neutral":
+        return { text: "Neutral", emoji: "😐", color: "text-[#FFB300] border-[#FFB300]/30 bg-[#FFB300]/10" };
+      case "worried":
+        return { text: "Worried", emoji: "🙁", color: "text-[#FF4500] border-[#FF4500]/30 bg-[#FF4500]/10" };
+      case "very_worried":
+        return { text: "Very Worried", emoji: "😡", color: "text-[#FF4500] border-[#FF4500]/30 bg-[#FF4500]/10" };
+      case "stronger_home":
+        return { text: `${team1Name} stronger`, emoji: "🏟️", color: "text-[#00FF66] border-[#00FF66]/30 bg-[#00FF66]/10" };
+      case "stronger_draw":
+        return { text: "Evenly matched", emoji: "⚖️", color: "text-[#FFB300] border-[#FFB300]/30 bg-[#FFB300]/10" };
+      case "stronger_away":
+        return { text: `${team2Name} stronger`, emoji: "✈️", color: "text-[#FF4500] border-[#FF4500]/30 bg-[#FF4500]/10" };
+      default:
+        return { text: "Neutral", emoji: "😐", color: "text-[#FFB300] border-[#FFB300]/30 bg-[#FFB300]/10" };
+    }
   };
 
   return (
-    <div className="border border-white/5 bg-black/40 backdrop-blur-xl rounded-3xl p-5 space-y-4 relative overflow-hidden shadow-2xl">
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
+    <div className="border border-white/5 bg-black/40 backdrop-blur-xl rounded-3xl p-4 space-y-3 relative overflow-hidden shadow-2xl transition-all duration-300">
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.01)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.01)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
 
+      {/* Header */}
       <div className="flex items-center justify-between z-10 relative">
         <div className="flex flex-col">
-          <h4 className="text-[10px] font-black tracking-widest text-gray-500 uppercase">LINEUP CONFIDENCE</h4>
+          <h4 className="text-[9px] font-black tracking-widest text-gray-500 uppercase">LINEUP CONFIDENCE</h4>
           <span className="text-[7px] font-bold text-muted-foreground/60 tracking-wider flex items-center gap-1 mt-0.5">
-            <span className="inline-block w-1 h-1 bg-[#00FF66] rounded-full animate-pulse"></span>
+            <span className="inline-block w-1.5 h-1.5 bg-[#00FF66] rounded-full animate-pulse"></span>
             Updated live on user player-ratings
           </span>
         </div>
-        {neutralVerdict ? (
-          <span className="bg-[#00FF66]/10 border border-[#00FF66]/30 rounded-full px-2.5 py-0.5 text-[8px] font-black text-[#00FF66] tracking-widest uppercase">
-            [ 🟢 NEUTRAL VERDICT: {neutralVerdict} ]
-          </span>
-        ) : fanVote ? (
-          <span className="bg-[#00F2FE]/10 border border-[#00F2FE]/30 rounded-full px-2.5 py-0.5 text-[8px] font-black text-[#00F2FE] tracking-widest uppercase">
-            [ 🔥 FAN VIBE: {fanVote.toUpperCase()} ]
-          </span>
-        ) : (
-          <span className="bg-white/5 border border-white/10 rounded-full px-2.5 py-0.5 text-[8px] font-mono text-muted-foreground tracking-widest uppercase">
-            [ PENDING VOTE ]
+        {hasVoted && (
+          <span className="bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-[7px] font-mono text-muted-foreground tracking-widest uppercase">
+            LIVE SENTIMENT
           </span>
         )}
       </div>
 
-      <div 
-        onClick={handleGraphClick}
-        className="w-full h-24 border border-white/10 rounded-2xl bg-black/60 relative overflow-hidden cursor-pointer group hover:border-[#75fbd9]/30 transition-all select-none"
-      >
-        <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="cyanGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#00F2FE" stopOpacity="0.15" />
-              <stop offset="100%" stopColor="#00F2FE" stopOpacity="0.0" />
-            </linearGradient>
-            <linearGradient id="redGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FF4500" stopOpacity="0.15" />
-              <stop offset="100%" stopColor="#FF4500" stopOpacity="0.0" />
-            </linearGradient>
-          </defs>
-
-          <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(255,255,255,0.15)" strokeWidth="0.5" strokeDasharray="2,2" />
-          <path d={generateTrustPath2()} fill="url(#redGrad)" stroke="#FF4500" strokeWidth="1.5" />
-          <path d={generateTrustPath1()} fill="url(#cyanGrad)" stroke="#00F2FE" strokeWidth="1.5" />
-        </svg>
-
-        <div className="absolute top-2 left-3 text-[8px] font-black text-white/50 uppercase tracking-widest pointer-events-none">
-          {team1Label} LINEUP TRUST
-        </div>
-        <div className="absolute top-2 right-3 text-[8px] font-black text-[#00F2FE]/60 uppercase tracking-widest pointer-events-none">
-          CONFIDENT
-        </div>
-        <div className="absolute bottom-2 left-3 text-[8px] font-black text-white/50 uppercase tracking-widest pointer-events-none">
-          {team2Label} LINEUP TRUST
-        </div>
-        <div className="absolute bottom-2 right-3 text-[8px] font-black text-[#FF4500]/60 uppercase tracking-widest pointer-events-none">
-          WORRIED
-        </div>
-
-        <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-          <span className="text-[9px] font-black tracking-widest text-[#75fbd9] uppercase">
-            [ TAP GRAPH TO CAST VERDICT ]
-          </span>
-        </div>
-      </div>
-
-      {showPoll && (
-        <div className="absolute inset-0 z-30 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4">
-          {!hasVotedAs ? (
-            <div className="w-full max-w-[280px] text-center space-y-4">
-              <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">SELECT YOUR STANCE</span>
-              <div className="flex flex-col gap-2">
-                <button 
-                  onClick={() => setHasVotedAs('fan')}
-                  className="w-full py-2 bg-white/10 hover:bg-white/20 rounded-xl text-[9px] font-black uppercase tracking-widest border border-white/15"
-                >
-                  I AM A FAN
-                </button>
-                <button 
-                  onClick={() => setHasVotedAs('neutral')}
-                  className="w-full py-2 bg-[#00FF66]/10 hover:bg-[#00FF66]/20 text-[#00FF66] rounded-xl text-[9px] font-black uppercase tracking-widest border border-[#00FF66]/30"
-                >
-                  I AM A NEUTRAL
-                </button>
+      <AnimatePresence mode="wait">
+        {isLoading ? (
+          <motion.div 
+            key="loading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="flex flex-col items-center justify-center py-6 gap-2"
+          >
+            <div className="w-5 h-5 border-2 border-[#00FF66] border-t-transparent rounded-full animate-spin" />
+            <span className="text-[8px] font-mono text-[#00FF66] tracking-widest uppercase">TRANSMITTING VOTE...</span>
+          </motion.div>
+        ) : !hasVoted ? (
+          <motion.div
+            key="voting"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="space-y-3"
+          >
+            {userRole === 'neutral' ? (
+              // Neutral User Flow
+              <div className="space-y-2.5">
+                <div>
+                  <h5 className="text-[11px] font-black uppercase text-foreground tracking-wide">Which lineup do you think is stronger?</h5>
+                  <p className="text-[8px] text-muted-foreground mt-0.5">Your vote will join other neutral analysts.</p>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <button 
+                    onClick={() => castVote("stronger_home")}
+                    className="flex flex-col items-center justify-center p-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl transition-all gap-1.5 group"
+                  >
+                    <img src={matchInfo?.team1Logo} className="w-5 h-5 object-contain group-hover:scale-110 transition-transform" />
+                    <span className="text-[7.5px] font-black uppercase text-muted-foreground group-hover:text-foreground tracking-widest text-center whitespace-nowrap overflow-hidden text-ellipsis w-full">{team1Short} stronger</span>
+                  </button>
+                  <button 
+                    onClick={() => castVote("stronger_draw")}
+                    className="flex flex-col items-center justify-center p-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl transition-all gap-1.5 group"
+                  >
+                    <span className="text-sm group-hover:scale-110 transition-transform">⚖️</span>
+                    <span className="text-[7.5px] font-black uppercase text-muted-foreground group-hover:text-foreground tracking-widest text-center whitespace-nowrap">EVEN MATCH</span>
+                  </button>
+                  <button 
+                    onClick={() => castVote("stronger_away")}
+                    className="flex flex-col items-center justify-center p-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl transition-all gap-1.5 group"
+                  >
+                    <img src={matchInfo?.team2Logo} className="w-5 h-5 object-contain group-hover:scale-110 transition-transform" />
+                    <span className="text-[7.5px] font-black uppercase text-muted-foreground group-hover:text-foreground tracking-widest text-center whitespace-nowrap overflow-hidden text-ellipsis w-full">{team2Short} stronger</span>
+                  </button>
+                </div>
               </div>
-              <button onClick={() => setShowPoll(false)} className="text-[8px] text-muted-foreground underline mt-2 block mx-auto">CANCEL</button>
-            </div>
-          ) : isPollSubmitting ? (
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-6 h-6 border-2 border-[#00FF66] border-t-transparent rounded-full animate-spin" />
-              <span className="text-[8px] font-mono text-[#00FF66] tracking-widest uppercase">LOCKING IN EDGE...</span>
-            </div>
-          ) : (
-            <div className="w-full max-w-[280px] text-center space-y-4">
-              <h5 className="text-[10px] font-black uppercase tracking-widest text-foreground">
-                Who has the tactical edge?
-              </h5>
-              
-              <div className="flex flex-col gap-2">
-                <button
-                  onClick={() => submitNeutralVote(`${team1Label} EDGE`)}
-                  className="w-full py-2.5 bg-[#00FF66]/10 hover:bg-[#00FF66]/20 border border-[#00FF66]/30 text-[#00FF66] text-[8px] font-black uppercase tracking-wider rounded-xl transition-all"
-                >
-                  [{team1Label} EDGE]
-                </button>
-                <button
-                  onClick={() => submitNeutralVote("DRAW")}
-                  className="w-full py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-[8px] font-black uppercase tracking-wider rounded-xl transition-all"
-                >
-                  [DRAW]
-                </button>
-                <button
-                  onClick={() => submitNeutralVote(`${team2Label} EDGE`)}
-                  className="w-full py-2.5 bg-[#00FF66]/10 hover:bg-[#00FF66]/20 border border-[#00FF66]/30 text-[#00FF66] text-[8px] font-black uppercase tracking-wider rounded-xl transition-all"
-                >
-                  [{team2Label} EDGE]
-                </button>
+            ) : (
+              // Fan User Flow (Home or Away supporter)
+              <div className="space-y-2.5">
+                <div>
+                  <h5 className="text-[11px] font-black uppercase text-foreground tracking-wide">How do you feel about today's lineup?</h5>
+                  <p className="text-[8px] text-muted-foreground mt-0.5">Your reaction will be combined with thousands of supporters.</p>
+                </div>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {[
+                    { label: "Very Confident", emoji: "🤩", value: "very_confident" },
+                    { label: "Confident", emoji: "🙂", value: "confident" },
+                    { label: "Neutral", emoji: "😐", value: "neutral" },
+                    { label: "Worried", emoji: "🙁", value: "worried" },
+                    { label: "Very Worried", emoji: "😡", value: "very_worried" }
+                  ].map(r => (
+                    <button 
+                      key={r.value} 
+                      onClick={() => castVote(r.value)}
+                      className="flex flex-col items-center justify-center p-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl transition-all gap-1 group"
+                    >
+                      <span className="text-lg group-hover:scale-110 transition-transform">{r.emoji}</span>
+                      <span className="text-[7px] font-black text-muted-foreground group-hover:text-foreground uppercase tracking-widest text-center whitespace-nowrap">{r.label.split(" ")[0]}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
+            )}
+          </motion.div>
+        ) : (
+          // State 2: User has voted (Results view)
+          <motion.div
+            key="results"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            className="space-y-3.5"
+          >
+            {userRole === 'neutral' ? (
+              // Results for Neutral User
+              <div className="space-y-3">
+                {/* Home Fans */}
+                <div className="space-y-1">
+                  <div className="flex justify-between items-center text-[9px] font-mono">
+                    <span className="text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+                      <img src={matchInfo?.team1Logo} className="w-3.5 h-3.5 object-contain" />
+                      {team1Name} FANS
+                    </span>
+                    <span className="font-black text-[#00FF66]">
+                      🟢 {Math.round(homeSeed.pct + liveOffset)}% CONFIDENT (+{Math.abs(Math.round(homeSeed.momentum))}% 10m)
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-white/5 border border-white/5 rounded-full overflow-hidden relative">
+                    <div className="h-full bg-[#00FF66] rounded-full transition-all duration-700" style={{ width: `${Math.round(homeSeed.pct + liveOffset)}%` }} />
+                  </div>
+                  <div className="flex justify-between text-[7px] text-muted-foreground font-mono">
+                    <span>{(homeSeed.votes + liveVotesOffset).toLocaleString()} VOTES</span>
+                    {userVote === "stronger_home" && (
+                      <span className="font-bold text-[#00FF66] uppercase">Your vote • Stronger</span>
+                    )}
+                  </div>
+                </div>
 
-              <div className="flex justify-between items-center pt-2">
-                <button onClick={() => setHasVotedAs(null)} className="text-[7px] text-muted-foreground hover:underline uppercase font-mono">BACK</button>
-                <button onClick={() => setShowPoll(false)} className="text-[7px] text-muted-foreground hover:underline uppercase font-mono">CLOSE</button>
+                {/* Away Fans */}
+                <div className="space-y-1">
+                  <div className="flex justify-between items-center text-[9px] font-mono">
+                    <span className="text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+                      <img src={matchInfo?.team2Logo} className="w-3.5 h-3.5 object-contain" />
+                      {team2Name} FANS
+                    </span>
+                    <span className="font-black text-[#FF4500]">
+                      🔴 {Math.round(awaySeed.pct - liveOffset)}% CONFIDENT (-{Math.abs(Math.round(awaySeed.momentum))}% 10m)
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-white/5 border border-white/5 rounded-full overflow-hidden relative">
+                    <div className="h-full bg-[#FF4500] rounded-full transition-all duration-700" style={{ width: `${Math.round(awaySeed.pct - liveOffset)}%` }} />
+                  </div>
+                  <div className="flex justify-between text-[7px] text-muted-foreground font-mono">
+                    <span>{(awaySeed.votes + liveVotesOffset).toLocaleString()} VOTES</span>
+                    {userVote === "stronger_away" && (
+                      <span className="font-bold text-[#FF4500] uppercase">Your vote • Stronger</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Neutral Opinion */}
+                <div className="space-y-1">
+                  <div className="flex justify-between items-center text-[9px] font-mono">
+                    <span className="text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+                      ⚖️ NEUTRAL OPINION
+                    </span>
+                    <span className="font-black text-[#FFB300]">
+                      🟡 {Math.round(52 + liveOffset * 0.5)}% EVENLY MATCHED
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-white/5 border border-white/5 rounded-full overflow-hidden relative">
+                    <div className="h-full bg-[#FFB300] rounded-full transition-all duration-700" style={{ width: `${Math.round(52 + liveOffset * 0.5)}%` }} />
+                  </div>
+                  <div className="flex justify-between text-[7px] text-muted-foreground font-mono">
+                    <span>{(homeSeed.votes / 2 + liveVotesOffset).toLocaleString()} VOTES</span>
+                    {userVote === "stronger_draw" && (
+                      <span className="font-bold text-[#FFB300] uppercase">Your vote • Even Match</span>
+                    )}
+                  </div>
+                </div>
               </div>
+            ) : (
+              // Results for Fan User (Home/Away supporter)
+              <div className="space-y-3">
+                {/* User's Supported Team Section */}
+                {(() => {
+                  const isHomeSupporter = userRole === 'home';
+                  const teamName = isHomeSupporter ? team1Name : team2Name;
+                  const logo = isHomeSupporter ? matchInfo?.team1Logo : matchInfo?.team2Logo;
+                  const seed = isHomeSupporter ? homeSeed : awaySeed;
+                  const activeOffset = isHomeSupporter ? liveOffset : -liveOffset;
+                  
+                  // Color coding helper
+                  const finalPct = Math.round(seed.pct + activeOffset);
+                  let colorClass = "bg-[#00FF66]";
+                  let textColorClass = "text-[#00FF66]";
+                  let statusText = "CONFIDENT";
+                  let statusEmoji = "🟢";
+                  
+                  if (finalPct < 50) {
+                    colorClass = "bg-[#FF4500]";
+                    textColorClass = "text-[#FF4500]";
+                    statusText = "WORRIED";
+                    statusEmoji = "🔴";
+                  } else if (finalPct >= 50 && finalPct < 65) {
+                    colorClass = "bg-[#FFB300]";
+                    textColorClass = "text-[#FFB300]";
+                    statusText = "NEUTRAL";
+                    statusEmoji = "🟡";
+                  }
+
+                  const badgeInfo = userVote ? getVoteBadge(userVote) : null;
+
+                  return (
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between items-center text-[9px] font-mono">
+                        <span className="text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+                          <img src={logo} className="w-3.5 h-3.5 object-contain" />
+                          {teamName} FANS (YOU)
+                        </span>
+                        <span className={`font-black ${textColorClass}`}>
+                          {statusEmoji} {finalPct}% {statusText} ({seed.momentum >= 0 ? '+' : ''}{Math.round(seed.momentum)}% 10m)
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 bg-white/5 border border-white/5 rounded-full overflow-hidden relative">
+                        <div className={`h-full ${colorClass} rounded-full transition-all duration-700`} style={{ width: `${finalPct}%` }} />
+                      </div>
+                      <div className="flex justify-between text-[7px] text-muted-foreground font-mono">
+                        <span>{(seed.votes + liveVotesOffset).toLocaleString()} VOTES</span>
+                        {badgeInfo && (
+                          <span className={`flex items-center gap-1 px-1.5 py-0.5 border rounded-full text-[6.5px] font-bold ${badgeInfo.color}`}>
+                            {badgeInfo.emoji} YOUR VOTE • {badgeInfo.text.toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Secondary Summary for Opposition */}
+                {(() => {
+                  const isOpponentHome = userRole === 'away';
+                  const teamName = isOpponentHome ? team1Name : team2Name;
+                  const logo = isOpponentHome ? matchInfo?.team1Logo : matchInfo?.team2Logo;
+                  const seed = isOpponentHome ? homeSeed : awaySeed;
+                  const activeOffset = isOpponentHome ? liveOffset : -liveOffset;
+                  
+                  const finalPct = Math.round(seed.pct + activeOffset);
+                  let colorClass = "bg-[#00FF66]";
+                  let textColorClass = "text-[#00FF66]";
+                  let statusText = "CONFIDENT";
+                  let statusEmoji = "🟢";
+                  
+                  if (finalPct < 50) {
+                    colorClass = "bg-[#FF4500]";
+                    textColorClass = "text-[#FF4500]";
+                    statusText = "WORRIED";
+                    statusEmoji = "🔴";
+                  } else if (finalPct >= 50 && finalPct < 65) {
+                    colorClass = "bg-[#FFB300]";
+                    textColorClass = "text-[#FFB300]";
+                    statusText = "NEUTRAL";
+                    statusEmoji = "🟡";
+                  }
+
+                  return (
+                    <div className="space-y-1.5 pt-1 border-t border-white/5">
+                      <div className="flex justify-between items-center text-[8.5px] font-mono">
+                        <span className="text-muted-foreground/60 uppercase tracking-widest flex items-center gap-1.5">
+                          <img src={logo} className="w-3 h-3 object-contain opacity-60" />
+                          {teamName} FANS
+                        </span>
+                        <span className={`font-bold ${textColorClass} opacity-85`}>
+                          {statusEmoji} {finalPct}% {statusText} ({seed.momentum >= 0 ? '+' : ''}{Math.round(seed.momentum)}% 10m)
+                        </span>
+                      </div>
+                      <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden relative">
+                        <div className={`h-full ${colorClass} rounded-full transition-all duration-700 opacity-80`} style={{ width: `${finalPct}%` }} />
+                      </div>
+                      <div className="flex justify-between text-[6.5px] text-muted-foreground/50 font-mono">
+                        <span>{(seed.votes + liveVotesOffset).toLocaleString()} VOTES</span>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {/* Toggle / Change Vote */}
+            <div className="flex justify-end pt-1">
+              <button 
+                onClick={changeVote}
+                className="text-[7.5px] font-bold text-muted-foreground/60 hover:text-foreground uppercase tracking-widest transition-colors flex items-center gap-1"
+              >
+                🔄 Change Reaction
+              </button>
             </div>
-          )}
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
+}
+
+function TacticalEdge({ matchInfo }: { matchInfo: any }) {
+  const matchId = matchInfo?.id || "default";
+  
+  const [hasVoted, setHasVoted] = useState<boolean>(false);
+  const [userVote, setUserVote] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [liveOffset, setLiveOffset] = useState<number>(0);
+
+  useEffect(() => {
+    // Read stored vote
+    const storedVote = localStorage.getItem(`stimmung_tactical_vote_${matchId}`);
+    if (storedVote) {
+      setHasVoted(true);
+      setUserVote(storedVote);
+    }
+  }, [matchId]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setLiveOffset(prev => prev + (Math.random() > 0.5 ? 0.2 : -0.2));
+    }, 6000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const team1Label = matchInfo?.team1?.toUpperCase() || "HOME";
+  const team2Label = matchInfo?.team2?.toUpperCase() || "AWAY";
+
+  const castVote = (verdict: string) => {
+    setIsLoading(true);
+    setTimeout(() => {
+      localStorage.setItem(`stimmung_tactical_vote_${matchId}`, verdict);
+      setUserVote(verdict);
+      setHasVoted(true);
+      setIsLoading(false);
+      toast.success(`Tactical edge submitted: ${verdict}`);
+    }, 800);
+  };
+
+  const changeVote = () => {
+    localStorage.removeItem(`stimmung_tactical_vote_${matchId}`);
+    setHasVoted(false);
+    setUserVote(null);
+  };
+  
+  // Tactical percentages
+  const drawPct = Math.round(25 + liveOffset * 0.5);
+  const t1Pct = Math.round(45 + liveOffset);
+  const t2Pct = 100 - t1Pct - drawPct;
+
+  return (
+    <div className="border border-white/5 bg-black/40 backdrop-blur-xl rounded-3xl p-4 space-y-3 relative overflow-hidden shadow-2xl">
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.01)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.01)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
+
+      {/* Header */}
+      <div className="flex items-center justify-between z-10 relative">
+        <h4 className="text-[9px] font-black tracking-widest text-gray-500 uppercase">TACTICAL ANALYSIS</h4>
+        {hasVoted && (
+          <span className="bg-[#00FF66]/10 border border-[#00FF66]/30 rounded-full px-2 py-0.5 text-[7px] font-black text-[#00FF66] tracking-widest uppercase">
+            NEUTRAL VERDICT
+          </span>
+        )}
+      </div>
+
+      <AnimatePresence mode="wait">
+        {isLoading ? (
+          <motion.div 
+            key="loading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="flex flex-col items-center justify-center py-6 gap-2"
+          >
+            <div className="w-5 h-5 border-2 border-[#00FF66] border-t-transparent rounded-full animate-spin" />
+            <span className="text-[8px] font-mono text-[#00FF66] tracking-widest uppercase">ANALYZING TACTICS...</span>
+          </motion.div>
+        ) : !hasVoted ? (
+          <motion.div
+            key="voting"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="space-y-2.5"
+          >
+            <div>
+              <h5 className="text-[11px] font-black uppercase text-foreground tracking-wide">Who has the tactical edge?</h5>
+              <p className="text-[8px] text-muted-foreground mt-0.5">Submit your tactical verdict based on the verified lineups.</p>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <button 
+                onClick={() => castVote("home")}
+                className="py-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl text-[8px] font-black uppercase tracking-widest transition-all"
+              >
+                [{team1Label} EDGE]
+              </button>
+              <button 
+                onClick={() => castVote("draw")}
+                className="py-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl text-[8px] font-black uppercase tracking-widest transition-all"
+              >
+                [DRAW]
+              </button>
+              <button 
+                onClick={() => castVote("away")}
+                className="py-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 rounded-2xl text-[8px] font-black uppercase tracking-widest transition-all"
+              >
+                [{team2Label} EDGE]
+              </button>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="results"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            className="space-y-3"
+          >
+            <div className="grid grid-cols-3 gap-2">
+              {/* Home Edge */}
+              <div className="p-2.5 bg-white/5 border border-white/10 rounded-2xl flex flex-col items-center justify-center relative">
+                {userVote === "home" && <div className="absolute top-1 right-1.5 w-1.5 h-1.5 bg-[#00FF66] rounded-full" />}
+                <span className="text-[7.5px] font-black text-muted-foreground uppercase tracking-widest">{team1Label}</span>
+                <span className="text-base font-black text-white mt-0.5">{t1Pct}%</span>
+                <span className="text-[6.5px] font-bold text-muted-foreground/60 mt-0.5">TACTICAL EDGE</span>
+              </div>
+              {/* Draw */}
+              <div className="p-2.5 bg-white/5 border border-white/10 rounded-2xl flex flex-col items-center justify-center relative">
+                {userVote === "draw" && <div className="absolute top-1 right-1.5 w-1.5 h-1.5 bg-[#FFB300] rounded-full" />}
+                <span className="text-[7.5px] font-black text-muted-foreground uppercase tracking-widest">DRAW</span>
+                <span className="text-base font-black text-white mt-0.5">{drawPct}%</span>
+                <span className="text-[6.5px] font-bold text-muted-foreground/60 mt-0.5">EVENLY MATCHED</span>
+              </div>
+              {/* Away Edge */}
+              <div className="p-2.5 bg-white/5 border border-white/10 rounded-2xl flex flex-col items-center justify-center relative">
+                {userVote === "away" && <div className="absolute top-1 right-1.5 w-1.5 h-1.5 bg-[#FF4500] rounded-full" />}
+                <span className="text-[7.5px] font-black text-muted-foreground uppercase tracking-widest">{team2Label}</span>
+                <span className="text-base font-black text-white mt-0.5">{t2Pct}%</span>
+                <span className="text-[6.5px] font-bold text-muted-foreground/60 mt-0.5">TACTICAL EDGE</span>
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center pt-1">
+              <span className="text-[7px] font-bold text-muted-foreground/50 uppercase tracking-widest">
+                VERDICT SECURED BY STIMMUNG ENGINE
+              </span>
+              <button 
+                onClick={changeVote}
+                className="text-[7px] font-bold text-muted-foreground hover:text-foreground uppercase tracking-widest transition-colors"
+              >
+                Change Verdict
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function getTeamSeedSentiment(teamName: string) {
+  let hash = 0;
+  for (let i = 0; i < teamName.length; i++) {
+    hash = teamName.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const pct = 45 + Math.abs(hash % 40); // 45% to 85%
+  const momentum = -8 + Math.abs(hash % 22); // -8% to +14%
+  const votes = 5000 + Math.abs(hash % 15000);
+  return { pct, momentum, votes };
 }
 
 function SeasonContextTab({ matchInfo }: { matchInfo: any }) {
