@@ -1149,68 +1149,78 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 md:w-32 md:h-32 border-2 border-border rounded-full pointer-events-none" />
 
                  <div className="w-full relative flex flex-col gap-12 md:gap-20 items-center z-10 mt-6 md:mt-8">
-                    {/* GK */}
-                    <div className="flex justify-center w-full">
-                      <div className="flex flex-col items-center gap-2 md:gap-3 group cursor-pointer hover:scale-110 transition-transform">
-                        <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border border-border bg-gradient-to-b from-white/5 to-transparent backdrop-blur-md flex flex-col items-center justify-end overflow-hidden shadow-inner relative">
-                          <div className="w-4 h-4 md:w-6 md:h-6 bg-muted/80 rounded-full absolute top-2 md:top-4" />
-                          <div className="w-8 h-6 md:w-12 md:h-10 bg-muted/80 rounded-t-[20px] absolute -bottom-1 md:-bottom-2" />
-                        </div>
-                        <span className="text-[9px] md:text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-foreground transition-colors">Alisson</span>
-                      </div>
-                    </div>
+                     {/* GK */}
+                     <div className="flex justify-center w-full">
+                       <div className="flex flex-col items-center gap-2 md:gap-3 group cursor-pointer hover:scale-110 transition-transform">
+                         <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border border-border overflow-hidden bg-card shadow-inner relative">
+                           <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&fit=crop" className="w-full h-full object-cover" alt="Alisson" />
+                         </div>
+                         <span className="text-[9px] md:text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-foreground transition-colors">Alisson</span>
+                       </div>
+                     </div>
 
-                    {/* DEFs (3) */}
-                    <div className="flex justify-between w-[90%] md:w-[85%]">
-                      {['Gvardiol', 'Van Dijk', 'Trent'].map(player => (
-                        <div key={player} className="flex flex-col items-center gap-2 md:gap-3 group cursor-pointer hover:scale-110 transition-transform">
-                          <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border border-border bg-gradient-to-b from-white/5 to-transparent backdrop-blur-md flex flex-col items-center justify-end overflow-hidden shadow-inner relative">
-                            <div className="w-4 h-4 md:w-6 md:h-6 bg-muted/80 rounded-full absolute top-2 md:top-4" />
-                            <div className="w-8 h-6 md:w-12 md:h-10 bg-muted/80 rounded-t-[20px] absolute -bottom-1 md:-bottom-2" />
-                          </div>
-                          <span className="text-[9px] md:text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-foreground transition-colors">{player}</span>
-                        </div>
-                      ))}
-                    </div>
+                     {/* DEFs (3) */}
+                     <div className="flex justify-between w-[90%] md:w-[85%]">
+                       {['Gvardiol', 'Van Dijk', 'Trent'].map((player, pIdx) => {
+                         const defImages = [
+                           "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&fit=crop",
+                           "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&fit=crop",
+                           "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&fit=crop"
+                         ];
+                         return (
+                           <div key={player} className="flex flex-col items-center gap-2 md:gap-3 group cursor-pointer hover:scale-110 transition-transform">
+                             <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border border-border overflow-hidden bg-card shadow-inner relative">
+                               <img src={defImages[pIdx]} className="w-full h-full object-cover" alt={player} />
+                             </div>
+                             <span className="text-[9px] md:text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-foreground transition-colors">{player}</span>
+                           </div>
+                         );
+                       })}
+                     </div>
 
-                    {/* MIDs (4) */}
-                    <div className="flex justify-between w-full px-2 md:px-4">
-                      {['Mac Allister', 'De Bruyne', 'Foden', 'Doku'].map(player => (
-                        <div key={player} className="flex flex-col items-center gap-2 md:gap-3 group cursor-pointer hover:scale-110 transition-transform">
-                          <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border border-border bg-gradient-to-b from-white/5 to-transparent backdrop-blur-md flex flex-col items-center justify-end overflow-hidden shadow-inner relative">
-                            <div className="w-4 h-4 md:w-6 md:h-6 bg-muted/80 rounded-full absolute top-2 md:top-4" />
-                            <div className="w-8 h-6 md:w-12 md:h-10 bg-muted/80 rounded-t-[20px] absolute -bottom-1 md:-bottom-2" />
-                          </div>
-                          <span className="text-[8px] md:text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-foreground transition-colors whitespace-nowrap">{player}</span>
-                        </div>
-                      ))}
-                    </div>
+                     {/* MIDs (4) */}
+                     <div className="flex justify-between w-full px-2 md:px-4">
+                       {['Mac Allister', 'De Bruyne', 'Foden', 'Doku'].map((player, pIdx) => {
+                         const midImages = [
+                           "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&fit=crop",
+                           "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=200&fit=crop",
+                           "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=200&fit=crop",
+                           "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&fit=crop"
+                         ];
+                         return (
+                           <div key={player} className="flex flex-col items-center gap-2 md:gap-3 group cursor-pointer hover:scale-110 transition-transform">
+                             <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border border-border overflow-hidden bg-card shadow-inner relative">
+                               <img src={midImages[pIdx]} className="w-full h-full object-cover" alt={player} />
+                             </div>
+                             <span className="text-[8px] md:text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-foreground transition-colors whitespace-nowrap">{player}</span>
+                           </div>
+                         );
+                       })}
+                     </div>
 
-                    {/* FWDs (3) */}
-                    <div className="flex justify-between w-[90%] md:w-[85%] relative">
-                      <div className="flex flex-col items-center gap-2 md:gap-3 group cursor-pointer hover:scale-110 transition-transform">
-                        <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border border-border bg-gradient-to-b from-white/5 to-transparent backdrop-blur-md flex flex-col items-center justify-end overflow-hidden shadow-inner relative">
-                          <div className="w-4 h-4 md:w-6 md:h-6 bg-muted/80 rounded-full absolute top-2 md:top-4" />
-                          <div className="w-8 h-6 md:w-12 md:h-10 bg-muted/80 rounded-t-[20px] absolute -bottom-1 md:-bottom-2" />
-                        </div>
-                        <span className="text-[9px] md:text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-foreground transition-colors">Diaz</span>
-                      </div>
-                      <div className="flex flex-col items-center gap-2 md:gap-3 group cursor-pointer hover:scale-110 transition-transform relative">
-                        <div className="absolute -inset-2 bg-[#75fbd9]/20 rounded-full blur-md" />
-                        <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border-2 border-[#75fbd9] shadow-[0_0_20px_rgba(117, 251, 217,0.4)] p-0.5 md:p-1 bg-[#020202] relative z-10">
-                          <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&h=300&fit=crop" className="w-full h-full rounded-full object-cover" />
-                        </div>
-                        <span className="text-[9px] md:text-xs font-black text-[#75fbd9] uppercase tracking-widest drop-shadow-md mt-0.5 md:mt-1">Salah</span>
-                      </div>
-                      <div className="flex flex-col items-center gap-2 md:gap-3 group cursor-pointer hover:scale-110 transition-transform">
-                        <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border border-border bg-gradient-to-b from-white/5 to-transparent backdrop-blur-md flex flex-col items-center justify-end overflow-hidden shadow-inner relative">
-                          <div className="w-4 h-4 md:w-6 md:h-6 bg-muted/80 rounded-full absolute top-2 md:top-4" />
-                          <div className="w-8 h-6 md:w-12 md:h-10 bg-muted/80 rounded-t-[20px] absolute -bottom-1 md:-bottom-2" />
-                        </div>
-                        <span className="text-[9px] md:text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-foreground transition-colors">Haaland</span>
-                      </div>
-                    </div>
-                 </div>
+                     {/* FWDs (3) */}
+                     <div className="flex justify-between w-[90%] md:w-[85%] relative">
+                       <div className="flex flex-col items-center gap-2 md:gap-3 group cursor-pointer hover:scale-110 transition-transform">
+                         <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border border-border overflow-hidden bg-card shadow-inner relative">
+                           <img src="https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=200&fit=crop" className="w-full h-full object-cover" alt="Diaz" />
+                         </div>
+                         <span className="text-[9px] md:text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-foreground transition-colors">Diaz</span>
+                       </div>
+                       <div className="flex flex-col items-center gap-2 md:gap-3 group cursor-pointer hover:scale-110 transition-transform relative">
+                         <div className="absolute -inset-2 bg-[#75fbd9]/20 rounded-full blur-md" />
+                         <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border-2 border-[#75fbd9] shadow-[0_0_20px_rgba(117, 251, 217,0.4)] p-0.5 md:p-1 bg-[#020202] relative z-10 overflow-hidden">
+                           <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&h=300&fit=crop" className="w-full h-full rounded-full object-cover" alt="Salah" />
+                         </div>
+                         <span className="text-[9px] md:text-xs font-black text-[#75fbd9] uppercase tracking-widest drop-shadow-md mt-0.5 md:mt-1">Salah</span>
+                       </div>
+                       <div className="flex flex-col items-center gap-2 md:gap-3 group cursor-pointer hover:scale-110 transition-transform">
+                         <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border border-border overflow-hidden bg-card shadow-inner relative">
+                           <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&fit=crop" className="w-full h-full object-cover" alt="Haaland" />
+                         </div>
+                         <span className="text-[9px] md:text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-foreground transition-colors">Haaland</span>
+                       </div>
+                     </div>
+                  </div>
               </div>
               
               {/* Floating Action Button */}

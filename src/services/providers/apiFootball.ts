@@ -274,6 +274,40 @@ export class ApiFootballProvider implements MatchProvider {
     });
   }
 
+  generateDynamicMockLineup(teamName: string, isHome: boolean) {
+    const positions = [
+      { x: 50, y: isHome ? 6 : 94 },
+      { x: 15, y: isHome ? 15 : 85 },
+      { x: 35, y: isHome ? 15 : 85 },
+      { x: 65, y: isHome ? 15 : 85 },
+      { x: 85, y: isHome ? 15 : 85 },
+      { x: 30, y: isHome ? 25 : 75 },
+      { x: 50, y: isHome ? 23 : 77 },
+      { x: 70, y: isHome ? 25 : 75 },
+      { x: 20, y: isHome ? 35 : 65 },
+      { x: 50, y: isHome ? 38 : 62, glow: true },
+      { x: 80, y: isHome ? 35 : 65 },
+    ];
+    
+    const prefix = teamName.substring(0, 3).toUpperCase();
+    const startXI = positions.map((pos, idx) => ({
+      name: `${prefix} Player ${idx + 1}`,
+      number: idx + 2,
+      x: pos.x,
+      y: pos.y,
+      glow: pos.glow,
+    }));
+
+    return {
+      formation: "4-3-3",
+      startXI,
+      substitutes: Array.from({ length: 7 }, (_, idx) => ({
+        name: `${prefix} Sub ${idx + 1}`,
+        number: idx + 15
+      }))
+    };
+  }
+
   async getMatchById(id: string | number): Promise<Match | undefined> {
     const data = await this.fetchFromApi(`fixtures?id=${id}`);
     const fixtures = data.response || [];
@@ -283,11 +317,17 @@ export class ApiFootballProvider implements MatchProvider {
     // Inject events automatically into match details
     const events = await this.getMatchEvents(id);
     match.timelineEvents = events;
+    
     // Inject lineups automatically
-    const lineups = await this.getMatchLineups(id);
-    if (lineups) {
-      match.lineups = lineups;
+    let lineups = await this.getMatchLineups(id);
+    if (!lineups) {
+      lineups = {
+        team1: this.generateDynamicMockLineup(match.team1, true),
+        team2: this.generateDynamicMockLineup(match.team2, false),
+      };
     }
+    match.lineups = lineups;
+
     // Inject statistics automatically
     const stats = await this.getMatchStats(id);
     if (stats && stats.length > 0) {
@@ -304,15 +344,65 @@ export class ApiFootballProvider implements MatchProvider {
   }
 
   async getUpcomingMatches(): Promise<Match[]> {
-    // Fetch upcoming fixtures (next 15)
-    const data = await this.fetchFromApi('fixtures?next=15');
-    return (data.response || []).map((f: any) => this.mapMatch(f));
+    try {
+      const todayStr = new Date().toISOString().split('T')[0];
+      const tomorrowStr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      
+      const [todayData, tomorrowData] = await Promise.all([
+        this.fetchFromApi(`fixtures?date=${todayStr}`),
+        this.fetchFromApi(`fixtures?date=${tomorrowStr}`)
+      ]);
+
+      const allFixtures = [
+        ...(todayData.response || []),
+        ...(tomorrowData.response || [])
+      ];
+
+      const ALLOWED_LEAGUE_IDS = [39, 140, 135, 78, 61, 2, 3, 4, 9, 10];
+
+      return allFixtures
+        .filter((f: any) => {
+          const status = f.fixture.status.short;
+          const isUpcoming = status === 'NS' || status === 'TBD';
+          return isUpcoming && ALLOWED_LEAGUE_IDS.includes(f.league.id);
+        })
+        .map((f: any) => this.mapMatch(f))
+        .slice(0, 15);
+    } catch (err) {
+      console.error("Error in getUpcomingMatches:", err);
+      return [];
+    }
   }
 
   async getFinishedMatches(): Promise<Match[]> {
-    // Fetch finished fixtures (last 15)
-    const data = await this.fetchFromApi('fixtures?last=15');
-    return (data.response || []).map((f: any) => this.mapMatch(f));
+    try {
+      const todayStr = new Date().toISOString().split('T')[0];
+      const yesterdayStr = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+      const [todayData, yesterdayData] = await Promise.all([
+        this.fetchFromApi(`fixtures?date=${todayStr}`),
+        this.fetchFromApi(`fixtures?date=${yesterdayStr}`)
+      ]);
+
+      const allFixtures = [
+        ...(todayData.response || []),
+        ...(yesterdayData.response || [])
+      ];
+
+      const ALLOWED_LEAGUE_IDS = [39, 140, 135, 78, 61, 2, 3, 4, 9, 10];
+
+      return allFixtures
+        .filter((f: any) => {
+          const status = f.fixture.status.short;
+          const isFinished = status === 'FT' || status === 'AET' || status === 'PEN';
+          return isFinished && ALLOWED_LEAGUE_IDS.includes(f.league.id);
+        })
+        .map((f: any) => this.mapMatch(f))
+        .slice(0, 15);
+    } catch (err) {
+      console.error("Error in getFinishedMatches:", err);
+      return [];
+    }
   }
 
   async getMatchEvents(id: string | number): Promise<TimelineEvent[]> {
