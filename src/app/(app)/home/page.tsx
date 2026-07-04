@@ -502,6 +502,12 @@ export default function DiscoverPage() {
     });
   };
 
+  const allCurrentMatches = [
+    ...liveMatches.map(m => ({ ...m, status: 'live' })),
+    ...upcomingMatches.map(m => ({ ...m, status: 'upcoming' })),
+    ...finishedMatches.map(m => ({ ...m, status: 'finished' }))
+  ];
+
   const filters = sortMode === 'watchability' ? [
     { name: "All", icon: Sparkles },
     { name: "Chaos & Goals", icon: Zap },
@@ -510,16 +516,9 @@ export default function DiscoverPage() {
     { name: "Bookmarks", icon: Bookmark },
   ] : [
     { name: "All", icon: Trophy },
-    { name: "Premier League", icon: Trophy },
-    { name: "La Liga", icon: Trophy },
-    { name: "Serie A", icon: Trophy },
-    { name: "Champions League", icon: Trophy },
-  ];
-
-  const allCurrentMatches = [
-    ...liveMatches.map(m => ({ ...m, status: 'live' })),
-    ...upcomingMatches.map(m => ({ ...m, status: 'upcoming' })),
-    ...finishedMatches.map(m => ({ ...m, status: 'finished' }))
+    ...Array.from(new Set(allCurrentMatches.map(m => m.league)))
+      .filter(Boolean)
+      .map(leagueName => ({ name: leagueName, icon: Trophy }))
   ];
 
   const getMatchDateKey = (matchId: number, status: string): string => {

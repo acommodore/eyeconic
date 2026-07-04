@@ -47,4 +47,16 @@ export interface Match {
   timelineEvents?: TimelineEvent[];
   hotTakes?: HotTake[];
   status?: string;
+  lineups?: {
+    team1: {
+      formation: string;
+      startXI: { name: string; number?: number; x: number; y: number; glow?: boolean }[];
+      substitutes: { name: string; number?: number }[];
+    };
+    team2: {
+      formation: string;
+      startXI: { name: string; number?: number; x: number; y: number; glow?: boolean }[];
+      substitutes: { name: string; number?: number }[];
+    };
+  };
 }

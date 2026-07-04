@@ -336,6 +336,22 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
 
   const timelineEvents = (matchInfo as any)?.timelineEvents || defaultTimelineEvents;
 
+  const dynamicSubsMCI = matchInfo?.lineups
+    ? matchInfo.lineups.team1.substitutes.map((s: any, idx: number) => ({
+        name: s.name,
+        rating: "N/A",
+        img: `https://i.pravatar.cc/100?img=${idx + 40}`
+      }))
+    : subsMCI;
+
+  const dynamicSubsLIV = matchInfo?.lineups
+    ? matchInfo.lineups.team2.substitutes.map((s: any, idx: number) => ({
+        name: s.name,
+        rating: "N/A",
+        img: `https://i.pravatar.cc/100?img=${idx + 60}`
+      }))
+    : subsLIV;
+
   const [votes, setVotes] = useState({ chaos: 64, tactical: 22, tension: 14 });
   const [hasVotedVibe, setHasVotedVibe] = useState(false);
   const [mvpWatchPlayer, setMvpWatchPlayer] = useState('De Bruyne');
@@ -1423,7 +1439,7 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
                 <div className="flex items-center gap-2 w-full">
                   <div className="w-1 h-4 bg-[#4FC3F7]" />
                   <div className="flex gap-1.5">
-                    {subsMCI.map(sub => (
+                    {dynamicSubsMCI.map(sub => (
                       <div className="w-6 h-6 rounded-full overflow-hidden border border-border shrink-0 group cursor-pointer" key={sub.name} title={sub.name}>
                         <img src={sub.img} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
                       </div>
@@ -1440,7 +1456,7 @@ export default function MatchDetailsPage({ params }: { params: Promise<{ id: str
                     <div className="w-6 h-6 rounded-full border border-border bg-black/20 shrink-0" />
                     <div className="w-6 h-6 rounded-full border border-border bg-black/20 shrink-0" />
                     <div className="w-6 h-6 rounded-full border border-border bg-black/20 shrink-0" />
-                    {subsLIV.map(sub => (
+                    {dynamicSubsLIV.map(sub => (
                       <div className="w-6 h-6 rounded-full overflow-hidden border border-border shrink-0 group cursor-pointer" key={sub.name} title={sub.name}>
                         <img src={sub.img} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
                       </div>
@@ -1690,7 +1706,7 @@ function LineupTab({ matchInfo }: { matchInfo: any }) {
   const [hasVotedAs, setHasVotedAs] = useState<'fan' | 'neutral' | null>(null);
   const [selectedPlayer, setSelectedPlayer] = useState<any>(null);
 
-  const mciPlayers = [
+  const mciPlayers = matchInfo?.lineups?.team1?.startXI || [
     { name: "EDERSON", x: 50, y: 6 },
     { name: "WALKER", x: 15, y: 15 },
     { name: "DIAS", x: 35, y: 15 },
@@ -1704,7 +1720,7 @@ function LineupTab({ matchInfo }: { matchInfo: any }) {
     { name: "DOKU", x: 80, y: 35 },
   ];
 
-  const livPlayers = [
+  const livPlayers = matchInfo?.lineups?.team2?.startXI || [
     { name: "ALISSON", x: 50, y: 94 },
     { name: "TRENT", x: 15, y: 85 },
     { name: "VAN DIJK", x: 35, y: 85, glow: true },
@@ -1744,7 +1760,7 @@ function LineupTab({ matchInfo }: { matchInfo: any }) {
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-green-900/30" />
 
             {/* MCI Players */}
-            {mciPlayers.map((p, i) => (
+            {mciPlayers.map((p: any, i: number) => (
               <div 
                 key={i} 
                 className="absolute flex flex-col items-center -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-transform hover:scale-110 z-10 group" 
@@ -1759,7 +1775,7 @@ function LineupTab({ matchInfo }: { matchInfo: any }) {
             ))}
 
             {/* LIV Players */}
-            {livPlayers.map((p, i) => (
+            {livPlayers.map((p: any, i: number) => (
               <div 
                 key={i} 
                 className="absolute flex flex-col items-center -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-transform hover:scale-110 z-10 group" 
@@ -1796,6 +1812,7 @@ function LineupTab({ matchInfo }: { matchInfo: any }) {
               </div>
               <div className="w-1 h-4 bg-[#FF7F50]" />
             </div>
+             <div className="text-[10px] text-gray-500 text-center uppercase tracking-widest">Bench</div>
          </div>
       </div>
 
@@ -1805,83 +1822,192 @@ function LineupTab({ matchInfo }: { matchInfo: any }) {
         )}
       </AnimatePresence>
 
-      {/* Lineup Confidence */}
-      <div>
-         <h3 className="text-[10px] font-black tracking-widest text-gray-500 mb-6 uppercase">LINEUP CONFIDENCE</h3>
-         
-         <div className="mb-8">
-           <div className="flex justify-between items-end mb-3">
-             <div className="flex items-center gap-2">
-               <img src={matchInfo?.logo2 || "https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg"} className="w-5 h-5" alt=""/>
-               <span className="text-[10px] font-black uppercase">{(matchInfo?.team2?.toUpperCase() || "MCI") + " FANS VIBE"}</span>
-             </div>
-             {hasVotedAs === 'neutral' ? (
-               <div className="flex items-center gap-1.5">
-                 <span className="text-[10px] font-black text-gray-500 tracking-widest uppercase">LOCKED</span>
-                 <div className="w-3 h-3 border border-gray-600 rounded-sm flex flex-col items-center justify-center text-[6px] text-gray-500">🔒</div>
-               </div>
-             ) : (
-               <span className="text-[10px] font-black text-[#75fbd9] tracking-widest">{vibe >= 50 ? 'FEELING GOOD' : 'WORRIED'}</span>
-             )}
-           </div>
-           <div className="flex justify-between text-[8px] text-gray-500 font-bold mb-1">
-             <span>WORRIED</span>
-             <span>CONFIDENT</span>
-           </div>
-           <input 
-             type="range" min="0" max="100" 
-             value={vibe} onChange={(e) => {
-               setVibe(parseInt(e.target.value));
-               if (!hasVotedAs) setHasVotedAs('fan');
-             }}
-             disabled={hasVotedAs === 'neutral' || matchInfo?.status !== 'upcoming'}
-             className={`w-full h-1 bg-muted/80 rounded-full appearance-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-[#75fbd9] [&::-webkit-slider-thumb]:rounded-full ${hasVotedAs === 'neutral' || matchInfo?.status !== 'upcoming' ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-           />
-         </div>
+      <LiveVibeAndTactics matchInfo={matchInfo} />
+    </div>
+  );
+}
 
-         <div className="mb-10">
-           <div className="flex justify-between items-end mb-3">
-             <div className="flex items-center gap-2">
-               <img src={matchInfo?.logo1 || "https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg"} className="w-4 h-5" alt=""/>
-               <span className="text-[10px] font-black uppercase text-muted-foreground">{(matchInfo?.team1?.toUpperCase() || "LIV") + " FANS VIBE"}</span>
-             </div>
-             <div className="flex items-center gap-1.5">
-               <span className="text-[10px] font-black text-[#D32F2F] tracking-widest">42% WORRIED</span>
-               <div className="w-3 h-3 border border-gray-600 rounded-sm flex flex-col items-center justify-center text-[6px] text-gray-500">🔒</div>
-             </div>
-           </div>
-           <div className="w-full h-1 bg-muted/80 rounded-full">
-             <div className="h-full bg-[#D32F2F] rounded-full" style={{ width: '42%' }} />
-           </div>
-         </div>
+function LiveVibeAndTactics({ matchInfo }: { matchInfo: any }) {
+  const [hasVotedAs, setHasVotedAs] = useState<'fan' | 'neutral' | null>(null);
+  const [neutralVerdict, setNeutralVerdict] = useState<string | null>(null);
+  const [showPoll, setShowPoll] = useState(false);
+  const [isPollSubmitting, setIsPollSubmitting] = useState(false);
+  const [fanVote, setFanVote] = useState<'worried' | 'confident' | null>(null);
+  const [waveOffset, setWaveOffset] = useState(0);
 
-         <div>
-           <div className="flex justify-between items-end mb-4">
-             <span className="text-[10px] font-black uppercase">NEUTRAL: WHO HAS THE TACTICAL EDGE?</span>
-             {hasVotedAs === 'fan' ? (
-               <div className="flex items-center gap-1.5">
-                 <span className="text-[10px] font-black text-gray-500 tracking-widest uppercase">LOCKED</span>
-                 <div className="w-3 h-3 border border-gray-600 rounded-sm flex flex-col items-center justify-center text-[6px] text-gray-500">🔒</div>
-               </div>
-             ) : (
-               <span className="text-[10px] font-black text-[#75fbd9] tracking-widest">{tactical >= 50 ? 'LIV EDGE' : 'MCI EDGE'}</span>
-             )}
-           </div>
-           <div className="flex justify-between text-[8px] text-gray-500 font-bold mb-1">
-             <span>MCI</span>
-             <span>LIV</span>
-           </div>
-           <input 
-              type="range" min="0" max="100" 
-              value={tactical} onChange={(e) => {
-                setTactical(parseInt(e.target.value));
-                if (!hasVotedAs) setHasVotedAs('neutral');
-              }}
-              disabled={hasVotedAs === 'fan' || matchInfo?.status !== 'upcoming'}
-              className={`w-full h-1 bg-muted/80 rounded-full appearance-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-[#75fbd9] [&::-webkit-slider-thumb]:rounded-full ${hasVotedAs === 'fan' || matchInfo?.status !== 'upcoming' ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-            />
-         </div>
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setWaveOffset(prev => prev + 0.05);
+    }, 100);
+    return () => clearInterval(interval);
+  }, []);
+
+  const generateWavePath = (isTop: boolean) => {
+    const points = [];
+    for (let i = 0; i <= 90; i++) {
+      const x = (i / 90) * 100;
+      const base = Math.sin(i * 0.12 + waveOffset) * 12;
+      const detail = Math.cos(i * 0.3 - waveOffset * 0.8) * 4;
+      let height = Math.abs(base + detail);
+      
+      if (isTop && fanVote === 'confident') height *= 1.3;
+      if (!isTop && fanVote === 'worried') height *= 0.8;
+
+      const y = isTop ? 50 - height : 50 + height;
+      points.push(`${x}% ${y}%`);
+    }
+    return `M 0% 50% L ${points.join(' L ')} L 100% 50% Z`;
+  };
+
+  const team1Label = matchInfo?.team1?.toUpperCase() || "HOME";
+  const team2Label = matchInfo?.team2?.toUpperCase() || "AWAY";
+
+  const handleGraphClick = () => {
+    if (!hasVotedAs) {
+      setShowPoll(true);
+    } else if (hasVotedAs === 'neutral') {
+      setShowPoll(true);
+    } else {
+      const nextVote = fanVote === 'confident' ? 'worried' : 'confident';
+      setFanVote(nextVote);
+      toast.success(`Registered emotional state: ${nextVote.toUpperCase()}`);
+    }
+  };
+
+  const submitNeutralVote = (verdict: string) => {
+    setIsPollSubmitting(true);
+    setTimeout(() => {
+      setNeutralVerdict(verdict);
+      setHasVotedAs('neutral');
+      setShowPoll(false);
+      setIsPollSubmitting(false);
+      toast.success(`Tactical edge submitted: ${verdict}`);
+    }, 1500);
+  };
+
+  return (
+    <div className="border border-white/5 bg-black/40 backdrop-blur-xl rounded-3xl p-5 space-y-4 relative overflow-hidden shadow-2xl">
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
+
+      <div className="flex items-center justify-between z-10 relative">
+        <h4 className="text-[10px] font-black tracking-widest text-gray-500 uppercase">LIVE VIBE & TACTICS</h4>
+        {neutralVerdict ? (
+          <span className="bg-[#00FF66]/10 border border-[#00FF66]/30 rounded-full px-2.5 py-0.5 text-[8px] font-black text-[#00FF66] tracking-widest uppercase">
+            [ 🟢 NEUTRAL VERDICT: {neutralVerdict} ]
+          </span>
+        ) : fanVote ? (
+          <span className="bg-[#00F2FE]/10 border border-[#00F2FE]/30 rounded-full px-2.5 py-0.5 text-[8px] font-black text-[#00F2FE] tracking-widest uppercase">
+            [ 🔥 FAN VIBE: {fanVote.toUpperCase()} ]
+          </span>
+        ) : (
+          <span className="bg-white/5 border border-white/10 rounded-full px-2.5 py-0.5 text-[8px] font-mono text-muted-foreground tracking-widest uppercase">
+            [ PENDING VOTE ]
+          </span>
+        )}
       </div>
+
+      <div 
+        onClick={handleGraphClick}
+        className="w-full h-24 border border-white/10 rounded-2xl bg-black/60 relative overflow-hidden cursor-pointer group hover:border-[#75fbd9]/30 transition-all select-none"
+      >
+        <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="cyanGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#00F2FE" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#00F2FE" stopOpacity="0.0" />
+            </linearGradient>
+            <linearGradient id="redGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#FF4500" stopOpacity="0.0" />
+              <stop offset="100%" stopColor="#FF4500" stopOpacity="0.25" />
+            </linearGradient>
+          </defs>
+
+          <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(255,255,255,0.15)" strokeWidth="0.5" strokeDasharray="2,2" />
+          <path d={generateWavePath(true)} fill="url(#cyanGrad)" stroke="#00F2FE" strokeWidth="1" />
+          <path d={generateWavePath(false)} fill="url(#redGrad)" stroke="#FF4500" strokeWidth="1" />
+        </svg>
+
+        <div className="absolute top-2 left-3 text-[7px] font-mono text-muted-foreground/30 uppercase tracking-widest pointer-events-none">
+          {team1Label} VIBE
+        </div>
+        <div className="absolute top-2 right-3 text-[7px] font-mono text-muted-foreground/30 uppercase tracking-widest pointer-events-none">
+          CONFIDENT
+        </div>
+        <div className="absolute bottom-2 left-3 text-[7px] font-mono text-muted-foreground/30 uppercase tracking-widest pointer-events-none">
+          {team2Label} VIBE
+        </div>
+        <div className="absolute bottom-2 right-3 text-[7px] font-mono text-muted-foreground/30 uppercase tracking-widest pointer-events-none">
+          WORRIED
+        </div>
+
+        <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+          <span className="text-[9px] font-black tracking-widest text-[#75fbd9] uppercase">
+            [ TAP GRAPH TO CAST VERDICT ]
+          </span>
+        </div>
+      </div>
+
+      {showPoll && (
+        <div className="absolute inset-0 z-30 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4">
+          {!hasVotedAs ? (
+            <div className="w-full max-w-[280px] text-center space-y-4">
+              <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">SELECT YOUR STANCE</span>
+              <div className="flex flex-col gap-2">
+                <button 
+                  onClick={() => setHasVotedAs('fan')}
+                  className="w-full py-2 bg-white/10 hover:bg-white/20 rounded-xl text-[9px] font-black uppercase tracking-widest border border-white/15"
+                >
+                  I AM A FAN
+                </button>
+                <button 
+                  onClick={() => setHasVotedAs('neutral')}
+                  className="w-full py-2 bg-[#00FF66]/10 hover:bg-[#00FF66]/20 text-[#00FF66] rounded-xl text-[9px] font-black uppercase tracking-widest border border-[#00FF66]/30"
+                >
+                  I AM A NEUTRAL
+                </button>
+              </div>
+              <button onClick={() => setShowPoll(false)} className="text-[8px] text-muted-foreground underline mt-2 block mx-auto">CANCEL</button>
+            </div>
+          ) : isPollSubmitting ? (
+            <div className="flex flex-col items-center gap-3">
+              <div className="w-6 h-6 border-2 border-[#00FF66] border-t-transparent rounded-full animate-spin" />
+              <span className="text-[8px] font-mono text-[#00FF66] tracking-widest uppercase">LOCKING IN EDGE...</span>
+            </div>
+          ) : (
+            <div className="w-full max-w-[280px] text-center space-y-4">
+              <h5 className="text-[10px] font-black uppercase tracking-widest text-foreground">
+                Who has the tactical edge?
+              </h5>
+              
+              <div className="flex flex-col gap-2">
+                <button
+                  onClick={() => submitNeutralVote(`${team1Label} EDGE`)}
+                  className="w-full py-2.5 bg-[#00FF66]/10 hover:bg-[#00FF66]/20 border border-[#00FF66]/30 text-[#00FF66] text-[8px] font-black uppercase tracking-wider rounded-xl transition-all"
+                >
+                  [{team1Label} EDGE]
+                </button>
+                <button
+                  onClick={() => submitNeutralVote("DRAW")}
+                  className="w-full py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-[8px] font-black uppercase tracking-wider rounded-xl transition-all"
+                >
+                  [DRAW]
+                </button>
+                <button
+                  onClick={() => submitNeutralVote(`${team2Label} EDGE`)}
+                  className="w-full py-2.5 bg-[#00FF66]/10 hover:bg-[#00FF66]/20 border border-[#00FF66]/30 text-[#00FF66] text-[8px] font-black uppercase tracking-wider rounded-xl transition-all"
+                >
+                  [{team2Label} EDGE]
+                </button>
+              </div>
+
+              <div className="flex justify-between items-center pt-2">
+                <button onClick={() => setHasVotedAs(null)} className="text-[7px] text-muted-foreground hover:underline uppercase font-mono">BACK</button>
+                <button onClick={() => setShowPoll(false)} className="text-[7px] text-muted-foreground hover:underline uppercase font-mono">CLOSE</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

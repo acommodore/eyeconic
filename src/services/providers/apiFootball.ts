@@ -117,6 +117,86 @@ export class ApiFootballProvider implements MatchProvider {
     return (data.response || []).map((f: any) => this.mapMatch(f));
   }
 
+  async getMatchLineups(id: string | number): Promise<any> {
+    const data = await this.fetchFromApi(`fixtures/lineups?fixture=${id}`);
+    const apiLineups = data.response || [];
+    if (apiLineups.length < 2) return undefined;
+    
+    const parseTeamLineup = (teamData: any, isHome: boolean) => {
+      const formation = teamData.formation || '4-4-2';
+      const rawPlayers = teamData.startXI || [];
+      const substitutes = (teamData.substitutes || []).map((s: any) => ({
+        name: s.player.name,
+        number: s.player.number,
+      }));
+
+      const rows: Record<number, any[]> = {};
+      rawPlayers.forEach((p: any) => {
+        const grid = p.player.grid;
+        if (!grid) return;
+        const [r, c] = grid.split(':').map(Number);
+        if (!rows[r]) rows[r] = [];
+        rows[r].push({ player: p.player, col: c });
+      });
+
+      const startXI: any[] = [];
+
+      const gk = rawPlayers.find((p: any) => p.player.pos === 'G');
+      if (gk) {
+        startXI.push({
+          name: gk.player.name.toUpperCase(),
+          number: gk.player.number,
+          x: 50,
+          y: isHome ? 6 : 94,
+        });
+      }
+
+      const getXCoordinates = (count: number): number[] => {
+        if (count === 1) return [50];
+        if (count === 2) return [30, 70];
+        if (count === 3) return [20, 50, 80];
+        if (count === 4) return [15, 38, 62, 85];
+        return [10, 30, 50, 70, 90];
+      };
+
+      Object.entries(rows).forEach(([rStr, playersInRow]) => {
+        const r = Number(rStr);
+        if (r === 1) return; // GK handled
+
+        playersInRow.sort((a, b) => a.col - b.col);
+
+        let y = 0;
+        if (isHome) {
+          y = 12 + (r - 1) * 8;
+        } else {
+          y = 88 - (r - 1) * 8;
+        }
+
+        const xs = getXCoordinates(playersInRow.length);
+        playersInRow.forEach((pData, idx) => {
+          startXI.push({
+            name: pData.player.name.toUpperCase(),
+            number: pData.player.number,
+            x: xs[idx] || 50,
+            y: y,
+            glow: pData.player.number === 10 || pData.player.number === 7,
+          });
+        });
+      });
+
+      return {
+        formation,
+        startXI,
+        substitutes,
+      };
+    };
+
+    return {
+      team1: parseTeamLineup(apiLineups[0], true),
+      team2: parseTeamLineup(apiLineups[1], false),
+    };
+  }
+
   async getMatchById(id: string | number): Promise<Match | undefined> {
     const data = await this.fetchFromApi(`fixtures?id=${id}`);
     const fixtures = data.response || [];
@@ -126,6 +206,11 @@ export class ApiFootballProvider implements MatchProvider {
     // Inject events automatically into match details
     const events = await this.getMatchEvents(id);
     match.timelineEvents = events;
+    // Inject lineups automatically
+    const lineups = await this.getMatchLineups(id);
+    if (lineups) {
+      match.lineups = lineups;
+    }
     return match;
   }
 
