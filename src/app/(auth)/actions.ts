@@ -4,6 +4,12 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 
+function redirectWithAuthError(action: string, error: { message?: string } | null): never {
+  const message = error?.message || 'Could not authenticate user'
+  console.error(`[auth:${action}]`, error)
+  redirect(`/login?message=${encodeURIComponent(message)}`)
+}
+
 export async function login(formData: FormData) {
   const supabase = await createClient()
 
@@ -15,7 +21,7 @@ export async function login(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword(data)
 
   if (error) {
-    redirect('/login?message=Could not authenticate user')
+    redirectWithAuthError('login', error)
   }
 
   revalidatePath('/', 'layout')
@@ -38,7 +44,7 @@ export async function signup(formData: FormData) {
   const { error } = await supabase.auth.signUp(data)
 
   if (error) {
-    redirect('/login?message=Could not authenticate user')
+    redirectWithAuthError('signup', error)
   }
 
   revalidatePath('/', 'layout')
